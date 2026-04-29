@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Myteria — Digital Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     OPTION C: MONOCHROME FROST THEME
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  :root {
+    --glass-bg: rgba(255,255,255,0.04);
+    --glass-bg-hover: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-border-hover: rgba(255,255,255,0.30);
+    --glass-strong: rgba(255,255,255,0.15);
+    --accent: #FFFFFF;
+    --accent-dim: rgba(255,255,255,0.15);
+    --text-primary: #FFFFFF;
+    --text-secondary: #A1A1AA;
+    --text-muted: #52525B;
+    --wa-green: #25D366;
+    --veg-color: #4ADE80;
+    --nonveg-color: #F87171;
+    --egg-color: #FACC15;
+  }
+
+  html, body {
+    background: #000;
+    color: var(--text-primary);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle ambient grain texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 120px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header { padding: 48px 24px 18px; animation: fadeUp .6s ease both; }
+  .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .header-eyebrow { font-size: 9px; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+  .header-title { font-size: 36px; font-weight: 800; line-height: 1.05; letter-spacing: -1.5px; }
+  .header-subtitle { font-size: 11px; font-weight: 300; color: var(--text-muted); margin-top: 5px; letter-spacing: 2px; text-transform: uppercase; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; margin-top: 4px; }
+  .table-badge {
+    padding: 6px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--glass-border-hover);
+    background: var(--glass-bg);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+  }
+
+  /* DINE-IN / TAKEAWAY TOGGLE */
+  .order-type-toggle {
+    display: flex;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .order-type-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    transition: all .25s;
+    color: var(--text-secondary);
+    background: transparent;
+    letter-spacing: .3px;
+    white-space: nowrap;
+  }
+  .order-type-btn.active { background: #fff; color: #000; }
+
+  .header-divider { height: 1px; background: linear-gradient(90deg, var(--glass-border-hover), transparent); margin-top: 18px; }
+  .tax-note { font-size: 10px; font-weight: 400; color: var(--text-muted); margin-top: 8px; letter-spacing: 0.5px; }
+
+  /* SEARCH BAR */
+  .search-wrap { padding: 10px 16px 0; }
+  .search-input-row { position: relative; }
+  .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: .3; pointer-events: none; }
+  .search-input {
+    width: 100%;
+    padding: 10px 36px 10px 36px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus { border-color: rgba(255,255,255,0.5); }
+  .search-clear { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); background: var(--glass-strong); border: none; color: var(--text-secondary); font-size: 12px; cursor: pointer; width: 20px; height: 20px; border-radius: 50%; display: none; align-items: center; justify-content: center; }
+  .search-clear.show { display: flex; }
+
+  /* CATEGORY BAR */
+  .category-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,0,0,.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--glass-border);
+    animation: fadeUp .6s .1s ease both;
+  }
+  .category-scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 2px; }
+  .category-scroll::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    flex-shrink: 0; padding: 7px 14px; border-radius: 100px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    color: var(--text-secondary);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: .4px;
+    cursor: pointer;
+    transition: all .25s cubic-bezier(0.25, 1, 0.5, 1);
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+  .cat-pill:active { transform: scale(.95); }
+  .cat-pill.active { background: #fff; border-color: #fff; color: #000; }
+
+  /* MENU */
+  .menu-section { padding: 0 16px; animation: fadeUp .6s .2s ease both; }
+  .section-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--text-muted);
+    padding: 22px 8px 10px; display: none;
+  }
+  .section-label.show { display: block; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     UPGRADE 2: "EXPENSIVE GLASS" CARDS
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .item-card {
+    background: linear-gradient(145deg, rgba(255,255,255,0.07) 0%, rgba(0,0,0,0) 100%);
+    border: 1px solid var(--glass-border);
+    border-top: 1px solid rgba(255,255,255,0.20);
+    border-left: 1px solid rgba(255,255,255,0.15);
+    box-shadow:
+      0 16px 40px -10px rgba(0,0,0,0.85),
+      inset 0 1px 0 rgba(255,255,255,0.10),
+      inset 0 -1px 0 rgba(0,0,0,0.3);
+    border-radius: 18px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    transition: background .25s, transform .25s, box-shadow .25s, opacity .4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .item-card.show { display: flex; }
+  .item-card:hover {
+    background: linear-gradient(145deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 100%);
+    box-shadow: 0 20px 50px -10px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     UPGRADE 3: SCROLL MICRO-ANIMATIONS
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .item-card.scroll-hidden {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  .item-card.scroll-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1), transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     UPGRADE 4: SOLD OUT + BESTSELLER
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .item-card.sold-out { opacity: 0.45; }
+  .item-card.sold-out .add-btn { opacity: 0.3; pointer-events: none; }
+
+  .badge-tag {
+    position: absolute;
+    top: 10px; right: 10px;
+    font-size: 8px; font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .badge-sold-out {
+    background: rgba(248,113,113,0.18);
+    border: 1px solid rgba(248,113,113,0.5);
+    color: #F87171;
+  }
+  .badge-bestseller {
+    background: rgba(250,204,21,0.12);
+    border: 1px solid rgba(250,204,21,0.35);
+    color: #FACC15;
+  }
+  .badge-new {
+    background: rgba(74,222,128,0.12);
+    border: 1px solid rgba(74,222,128,0.35);
+    color: #4ADE80;
+  }
+
+  .item-info { flex: 1; min-width: 0; }
+  .item-name-row { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; }
+  .food-dot { width: 12px; height: 12px; border-radius: 2px; border: 1.5px solid; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .food-dot::after { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+  .food-dot.veg { border-color: var(--veg-color); }
+  .food-dot.veg::after { background: var(--veg-color); }
+  .food-dot.nonveg { border-color: var(--nonveg-color); }
+  .food-dot.nonveg::after { background: var(--nonveg-color); }
+  .food-dot.egg { border-color: var(--egg-color); }
+  .food-dot.egg::after { background: var(--egg-color); }
+  .item-name { font-size: 13px; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* UPGRADE 2: TYPOGRAPHY POLISH */
+  .item-desc {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .item-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .item-price { font-size: 14px; font-weight: 800; color: var(--text-primary); }
+  .item-price span { font-size: 10px; font-weight: 400; color: var(--text-muted); }
+  .add-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--glass-border-hover);
+    background: var(--glass-strong);
+    color: var(--text-primary);
+    font-size: 18px; font-weight: 300;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    flex-shrink: 0; line-height: 1;
+  }
+  .add-btn:active { transform: scale(.88); background: #fff; border-color: #fff; color: #000; transition: transform 0.1s; }
+  .add-btn.in-cart { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.6); color: #fff; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     UPGRADE 5: LOYALTY PUNCH CARD
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  .loyalty-banner {
+    margin: 12px 16px 0;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-top: 1px solid rgba(255,255,255,0.22);
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    cursor: pointer;
+    animation: fadeUp .6s .08s ease both;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: all .2s;
+  }
+  .loyalty-banner:active { transform: scale(.99); }
+  .loyalty-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .loyalty-label { font-size: 9px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+  .loyalty-progress-text { font-size: 11px; font-weight: 700; color: var(--text-secondary); }
+  .loyalty-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+  .punch-row { display: flex; gap: 6px; }
+  .punch {
+    flex: 1; height: 8px; border-radius: 4px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    transition: all .4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .punch.filled { background: #fff; border-color: rgba(255,255,255,0.6); box-shadow: 0 0 8px rgba(255,255,255,0.2); }
+  .loyalty-reward { font-size: 10px; font-weight: 400; color: var(--text-muted); margin-top: 8px; }
+  .loyalty-reward strong { color: var(--text-secondary); }
+
+  /* LOYALTY MODAL */
+  .loyalty-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 400; display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .loyalty-overlay.open { opacity: 1; pointer-events: all; }
+  .loyalty-sheet { width: 100%; max-width: 480px; margin: 0 auto; background: #0d0d0d; border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.22); border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .38s cubic-bezier(.34,1.2,.64,1); padding: 12px 24px 40px; }
+  .loyalty-overlay.open .loyalty-sheet { transform: translateY(0); }
+  .loyalty-handle { width: 38px; height: 4px; border-radius: 2px; background: var(--glass-strong); margin: 0 auto 24px; }
+  .loyalty-modal-title { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .loyalty-modal-sub { font-size: 12px; font-weight: 300; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.6; }
+  .punch-card-large { display: flex; gap: 8px; margin-bottom: 20px; }
+  .punch-large {
+    flex: 1; aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    transition: all .4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .punch-large.filled {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.4);
+    box-shadow: 0 0 16px rgba(255,255,255,0.08);
+  }
+  .punch-large.reward-slot {
+    border-color: rgba(250,204,21,0.4);
+    background: rgba(250,204,21,0.06);
+  }
+  .punch-large.reward-slot.filled {
+    background: rgba(250,204,21,0.15);
+    border-color: rgba(250,204,21,0.7);
+    box-shadow: 0 0 20px rgba(250,204,21,0.1);
+  }
+  .loyalty-reward-desc { padding: 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); margin-bottom: 20px; }
+  .loyalty-reward-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .loyalty-reward-note { font-size: 11px; font-weight: 300; color: var(--text-secondary); line-height: 1.5; }
+  .loyalty-reset-btn { background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; padding: 10px; border-radius: 10px; width: 100%; cursor: pointer; transition: all .2s; }
+  .loyalty-reset-btn:active { background: var(--glass-bg); }
+
+  /* CROSS-SELL TOAST */
+  .crosssell-bar {
+    position: fixed; top: 16px; left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    z-index: 600; width: calc(100% - 32px); max-width: 448px;
+    transition: transform .4s cubic-bezier(.34,1.4,.64,1);
+  }
+  .crosssell-bar.show { transform: translateX(-50%) translateY(0); }
+  .crosssell-inner {
+    background: rgba(10,10,10,.98);
+    border: 1px solid var(--glass-border-hover);
+    border-top: 1px solid rgba(255,255,255,0.22);
+    border-radius: 16px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  }
+  .crosssell-text { flex: 1; }
+  .crosssell-label { font-size: 9px; font-weight: 700; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; }
+  .crosssell-name { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+  .crosssell-yes { padding: 7px 14px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.1); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; transition: all .2s; }
+  .crosssell-yes:active { transform: scale(.93); background: #fff; color: #000; }
+  .crosssell-no { padding: 7px 10px; border-radius: 100px; border: none; background: transparent; color: var(--text-muted); font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 200; display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-sheet { width: 100%; max-width: 480px; margin: 0 auto; background: #0d0d0d; border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.2); border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .38s cubic-bezier(.34,1.5,.64,1); max-height: 88vh; overflow-y: auto; }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle { width: 38px; height: 4px; border-radius: 2px; background: var(--glass-strong); margin: 13px auto 18px; }
+  .modal-header { padding: 0 22px 14px; border-bottom: 1px solid var(--glass-border); }
+  .modal-item-row { display: flex; align-items: center; gap: 12px; }
+  .modal-item-name { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+  .modal-item-desc { font-size: 11px; font-weight: 300; color: var(--text-secondary); margin-top: 3px; line-height: 1.6; letter-spacing: 0.02em; }
+  .modal-body { padding: 18px 22px 0; }
+  .option-group { margin-bottom: 20px; }
+  .option-group-label { font-size: 9px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .option-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--glass-border); background: var(--glass-bg); margin-bottom: 7px; cursor: pointer; transition: all .2s; }
+  .option-row:active { transform: scale(.98); }
+  .option-row.selected { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.08); }
+  .option-row-left { display: flex; align-items: center; gap: 9px; }
+  .custom-radio, .custom-check { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--glass-border-hover); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; }
+  .custom-check { border-radius: 5px; }
+  .option-row.selected .custom-radio, .option-row.selected .custom-check { border-color: #fff; background: #fff; }
+  .custom-radio::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #000; display: none; }
+  .custom-check::after { content: '✓'; font-size: 10px; font-weight: 800; color: #000; display: none; }
+  .option-row.selected .custom-radio::after, .option-row.selected .custom-check::after { display: block; }
+  .option-name { font-size: 12px; font-weight: 500; }
+  .option-price { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+  .option-row.selected .option-price { color: #fff; }
+
+  /* COMBO UPGRADE */
+  .combo-upgrade { margin: 0 0 20px; padding: 13px 14px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.15); background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)); display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all .2s; }
+  .combo-upgrade.selected { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1); }
+  .combo-upgrade:active { transform: scale(.98); }
+  .combo-upgrade-tag { font-size: 8px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-secondary); background: rgba(255,255,255,0.1); padding: 2px 7px; border-radius: 4px; display: inline-block; margin-bottom: 5px; }
+  .combo-upgrade-title { font-size: 13px; font-weight: 700; }
+  .combo-upgrade-items { font-size: 10px; font-weight: 400; color: var(--text-secondary); margin-top: 2px; }
+  .combo-upgrade-price { font-size: 14px; font-weight: 800; flex-shrink: 0; }
+  .combo-toggle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 10px; transition: all .2s; }
+  .combo-upgrade.selected .combo-toggle { background: #fff; border-color: #fff; }
+  .combo-toggle::after { content: '✓'; font-size: 11px; font-weight: 800; color: #000; display: none; }
+  .combo-upgrade.selected .combo-toggle::after { display: block; }
+
+  .modal-footer { padding: 18px 22px 0; }
+  .confirm-btn { width: 100%; padding: 15px; border-radius: 13px; border: none; background: #fff; color: #000; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .5px; cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .confirm-btn:active { transform: scale(.97); filter: brightness(.9); }
+
+  /* SERVER BELL */
+  .server-bell { position: fixed; right: max(16px, calc((100vw - 480px) / 2 + 16px)); bottom: 100px; z-index: 90; width: 44px; height: 44px; border-radius: 50%; background: rgba(10,10,10,.98); border: 1px solid var(--glass-border-hover); border-top-color: rgba(255,255,255,0.2); box-shadow: 0 8px 24px rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; backdrop-filter: blur(16px); transition: all .25s; }
+  .server-bell:active { transform: scale(.88); }
+  .server-bell.ring { animation: bellRing .4s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes bellRing { 0%{transform:rotate(0)} 20%{transform:rotate(-15deg) scale(1.1)} 40%{transform:rotate(15deg) scale(1.1)} 60%{transform:rotate(-10deg)} 80%{transform:rotate(10deg)} 100%{transform:rotate(0)} }
+
+  .server-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 150; opacity: 0; pointer-events: none; transition: opacity .25s; backdrop-filter: blur(6px); }
+  .server-overlay.open { opacity: 1; pointer-events: all; }
+  .server-drawer { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%) translateY(100%); width: 100%; max-width: 480px; background: #0a0a0a; border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.2); border-radius: 22px 22px 0 0; z-index: 155; padding: 12px 22px 36px; transition: transform .35s cubic-bezier(.34,1.2,.64,1); }
+  .server-overlay.open .server-drawer { transform: translateX(-50%) translateY(0); }
+  .server-handle { width: 38px; height: 4px; border-radius: 2px; background: var(--glass-strong); margin: 0 auto 20px; }
+  .server-title { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .server-sub { font-size: 11px; font-weight: 300; color: var(--text-secondary); margin-bottom: 20px; }
+  .server-actions { display: grid; gap: 10px; }
+  .server-action-btn { padding: 14px 16px; border-radius: 13px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 12px; transition: all .2s; backdrop-filter: blur(8px); }
+  .server-action-btn:active { transform: scale(.98); background: var(--glass-bg-hover); }
+  .server-action-icon { font-size: 20px; }
+  .server-action-desc { font-size: 10px; font-weight: 400; color: var(--text-secondary); margin-top: 2px; }
+
+  /* TAKEAWAY MODAL */
+  .takeaway-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); z-index: 400; display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .3s; backdrop-filter: blur(8px); }
+  .takeaway-overlay.open { opacity: 1; pointer-events: all; }
+  .takeaway-sheet { width: 100%; max-width: 480px; margin: 0 auto; background: #0d0d0d; border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.2); border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .35s cubic-bezier(.34,1.5,.64,1); padding: 12px 22px 36px; }
+  .takeaway-overlay.open .takeaway-sheet { transform: translateY(0); }
+  .takeaway-handle { width: 38px; height: 4px; border-radius: 2px; background: var(--glass-strong); margin: 0 auto 20px; }
+  .takeaway-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 6px; }
+  .takeaway-sub { font-size: 11px; font-weight: 300; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.5; }
+  .takeaway-input { width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary); font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 500; outline: none; margin-bottom: 12px; transition: border-color .2s; }
+  .takeaway-input:focus { border-color: rgba(255,255,255,0.5); }
+  .takeaway-input::placeholder { color: var(--text-muted); }
+  .takeaway-confirm { width: 100%; padding: 15px; border-radius: 13px; border: none; background: #fff; color: #000; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; transition: all .2s; }
+  .takeaway-confirm:active { transform: scale(.97); }
+
+  /* CART BAR */
+  .cart-bar { position: fixed; bottom: 20px; left: 50%; width: calc(100% - 32px); max-width: 448px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; transform: translateX(-50%) translateY(16px); }
+  .cart-bar.visible { opacity: 1; pointer-events: all; transform: translateX(-50%) translateY(0); }
+  .cart-bar-inner { background: rgba(10,10,10,.98); border: 1px solid var(--glass-border-hover); border-top-color: rgba(255,255,255,0.2); border-radius: 16px; padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; backdrop-filter: blur(24px); cursor: pointer; gap: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.8); }
+  .cart-bar-inner:active { transform: scale(.98); }
+  .cart-count-badge { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #000; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cart-bar-label { font-size: 12px; font-weight: 600; flex: 1; }
+  .cart-bar-total { font-size: 14px; font-weight: 800; }
+  .cart-bar-arrow { font-size: 16px; color: var(--text-secondary); }
+
+  /* CART DRAWER */
+  .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 300; display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-drawer { width: 100%; max-width: 480px; margin: 0 auto; background: #0a0a0a; border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.2); border-radius: 22px 22px 0 0; transform: translateY(100%); transition: transform .38s cubic-bezier(.34,1.2,.64,1); max-height: 92vh; display: flex; flex-direction: column; }
+  .cart-overlay.open .cart-drawer { transform: translateY(0); }
+  .cart-drawer-handle { width: 38px; height: 4px; border-radius: 2px; background: var(--glass-strong); margin: 12px auto 0; flex-shrink: 0; }
+  .cart-drawer-header { padding: 14px 22px 14px; border-bottom: 1px solid var(--glass-border); flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; }
+  .cart-drawer-title { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+  .cart-table-chip { font-size: 11px; font-weight: 700; color: var(--text-primary); background: var(--glass-strong); border: 1px solid var(--glass-border-hover); padding: 4px 10px; border-radius: 100px; }
+  .cart-items-list { flex: 1; overflow-y: auto; padding: 10px 14px; }
+  .cart-item-row { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--glass-border); background: var(--glass-bg); margin-bottom: 7px; }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-name { font-size: 12px; font-weight: 700; }
+  .cart-item-variants { font-size: 10px; font-weight: 300; color: var(--text-secondary); margin-top: 2px; letter-spacing: 0.02em; }
+  .cart-item-price { font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .qty-controls { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--glass-border-hover); background: var(--glass-bg); color: var(--text-primary); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; line-height: 1; }
+  .qty-btn:active { transform: scale(.86); }
+  .qty-btn.remove { border-color: rgba(248,113,113,.3); color: #F87171; }
+  .qty-num { font-size: 13px; font-weight: 700; min-width: 14px; text-align: center; }
+  .cart-footer { padding: 14px 18px 28px; border-top: 1px solid var(--glass-border); flex-shrink: 0; }
+  .cart-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 12px 14px; border-radius: 13px; background: var(--glass-bg); border: 1px solid var(--glass-border); }
+  .cart-total-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .cart-total-value { font-size: 19px; font-weight: 800; }
+  .cart-tax-note { font-size: 10px; font-weight: 300; color: var(--text-muted); text-align: right; margin-top: -8px; margin-bottom: 12px; letter-spacing: 0.02em; }
+  .wa-btn { width: 100%; padding: 16px; border-radius: 13px; border: none; background: var(--wa-green); color: #fff; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: .5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; transition: all .2s; }
+  .wa-btn:active { transform: scale(.97); filter: brightness(.9); }
+  .cart-empty { text-align: center; padding: 36px 20px; color: var(--text-muted); }
+  .cart-empty-icon { font-size: 44px; margin-bottom: 10px; opacity: .3; }
+  .cart-empty-text { font-size: 13px; font-weight: 300; line-height: 1.6; }
+
+  /* TOAST */
+  .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-70px); background: rgba(10,10,10,.98); border: 1px solid var(--glass-border-hover); border-top: 1px solid rgba(255,255,255,0.2); border-radius: 100px; padding: 9px 18px; font-size: 12px; font-weight: 600; color: var(--text-primary); z-index: 700; backdrop-filter: blur(20px); transition: transform .3s cubic-bezier(.34,1.4,.64,1); white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* NO RESULTS */
+  .no-results { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+  .no-results-icon { font-size: 36px; opacity: .25; margin-bottom: 10px; }
+  .no-results-text { font-size: 13px; font-weight: 300; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @media (min-width: 480px) { .modal-overlay, .cart-overlay { justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-top">
+      <div>
+        <p class="header-eyebrow">Lucknow · Est. 2020</p>
+        <h1 class="header-title">Myteria</h1>
+        <p class="header-subtitle">Café · Diner · Bar</p>
+      </div>
+      <div class="header-right">
+        <div class="table-badge" id="tableBadge">Table —</div>
+        <div class="order-type-toggle">
+          <button class="order-type-btn active" id="btnDineIn" onclick="setOrderType('dine-in')">Dine-in</button>
+          <button class="order-type-btn" id="btnTakeaway" onclick="setOrderType('takeaway')">Takeaway</button>
+        </div>
+      </div>
+    </div>
+    <div class="header-divider"></div>
+    <p class="tax-note">★ Prices exclusive of Govt. taxes &nbsp;|&nbsp; ⭐ = RCD Special</p>
+  </header>
+
+  <!-- LOYALTY BANNER -->
+  <div class="loyalty-banner" id="loyaltyBanner" onclick="openLoyaltyModal()">
+    <div class="loyalty-top">
+      <span class="loyalty-label">My Rewards</span>
+      <span class="loyalty-progress-text" id="loyaltyProgressText">0 / 5 orders</span>
+    </div>
+    <div class="loyalty-title" id="loyaltyTitle">Start your punch card 🎁</div>
+    <div class="punch-row" id="punchRow"></div>
+    <div class="loyalty-reward">Every 5 orders earns a <strong>free dessert of your choice</strong></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap" style="animation: fadeUp .6s .1s ease both;">
+    <div class="search-input-row">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search dishes, drinks…" oninput="handleSearch(this.value)" />
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+    </div>
+  </div>
+
+  <nav class="category-bar"><div class="category-scroll" id="catBar"></div></nav>
+  <main class="menu-section" id="menuContainer"></main>
+</div>
+
+<!-- CROSS-SELL BAR -->
+<div class="crosssell-bar" id="crosssellBar">
+  <div class="crosssell-inner">
+    <div class="crosssell-text">
+      <div class="crosssell-label">Goes well with</div>
+      <div class="crosssell-name" id="crosssellName"></div>
+    </div>
+    <button class="crosssell-no" onclick="dismissCrosssell()">No</button>
+    <button class="crosssell-yes" onclick="acceptCrosssell()">Add ₹<span id="crosssellPrice"></span></button>
+  </div>
+</div>
+
+<!-- ITEM CUSTOMIZATION MODAL -->
+<div class="modal-overlay" id="customModal" onclick="handleModalOverlayClick(event)">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-item-row">
+        <div><div class="modal-item-name" id="modalName"></div><div class="modal-item-desc" id="modalDesc"></div></div>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="confirm-btn" id="confirmBtn" onclick="confirmCustomization()">
+        <span>Add to Order</span><span id="confirmPrice"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SERVER OVERLAY -->
+<div class="server-overlay" id="serverOverlay" onclick="closeServerDrawer()">
+  <div class="server-drawer" onclick="event.stopPropagation()">
+    <div class="server-handle"></div>
+    <div class="server-title">Need something?</div>
+    <div class="server-sub" id="serverSubtitle">Table — · Quick requests to the team</div>
+    <div class="server-actions">
+      <button class="server-action-btn" onclick="sendServerRequest('Water Please')">
+        <div><div>Water Please</div><div class="server-action-desc">Request water for the table</div></div>
+      </button>
+      <button class="server-action-btn" onclick="sendServerRequest('Please Clear the Table')">
+        <div><div>Clear Table</div><div class="server-action-desc">Ask for used plates to be removed</div></div>
+      </button>
+      <button class="server-action-btn" onclick="sendServerRequest('Bring the Bill Please')">
+        <div><div>Bring the Bill</div><div class="server-action-desc">Request the check when you're ready</div></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TAKEAWAY MODAL -->
+<div class="takeaway-overlay" id="takeawayOverlay" onclick="handleTakeawayOverlayClick(event)">
+  <div class="takeaway-sheet" onclick="event.stopPropagation()">
+    <div class="takeaway-handle"></div>
+    <div class="takeaway-title">Takeaway Details</div>
+    <div class="takeaway-sub">Please enter your name and pickup time so we can prepare your order.</div>
+    <input class="takeaway-input" id="takeawayName" type="text" placeholder="Your name" />
+    <input class="takeaway-input" id="takeawayTime" type="text" placeholder="Expected pickup time (e.g. 7:30 PM)" />
+    <button class="takeaway-confirm" onclick="confirmTakeaway()">Continue to Order</button>
+  </div>
+</div>
+
+<!-- LOYALTY MODAL -->
+<div class="loyalty-overlay" id="loyaltyOverlay" onclick="handleLoyaltyOverlayClick(event)">
+  <div class="loyalty-sheet" onclick="event.stopPropagation()">
+    <div class="loyalty-handle"></div>
+    <div class="loyalty-modal-title">Your Punch Card</div>
+    <div class="loyalty-modal-sub" id="loyaltyModalSub">Every order gets you closer to a free dessert. No app. No sign-up. Just loyalty.</div>
+    <div class="punch-card-large" id="punchCardLarge"></div>
+    <div class="loyalty-reward-desc">
+      <div class="loyalty-reward-title">Free Dessert of Your Choice</div>
+      <div class="loyalty-reward-note">Complete 5 orders and your next dessert is on us. Show this screen to your server to redeem.</div>
+    </div>
+    <button class="loyalty-reset-btn" onclick="resetLoyalty()">Reset my punch card</button>
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="handleCartOverlayClick(event)">
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-handle"></div>
+    <div class="cart-drawer-header">
+      <div class="cart-drawer-title">Your Order</div>
+      <div class="cart-table-chip" id="cartTableChip">Table —</div>
+    </div>
+    <div class="cart-items-list" id="cartItemsList"></div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span class="cart-total-label">Subtotal</span>
+        <span class="cart-total-value" id="cartTotalDisplay">₹0</span>
+      </div>
+      <p class="cart-tax-note">+ Applicable Govt. taxes</p>
+      <button class="wa-btn" onclick="sendToWhatsApp()">Send Order via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING CART BAR -->
+<div class="cart-bar" id="cartBar" onclick="openCart()">
+  <div class="cart-bar-inner">
+    <div class="cart-count-badge" id="cartCount">0</div>
+    <div class="cart-bar-label">View Order</div>
+    <div class="cart-bar-total" id="cartBarTotal">₹0</div>
+    <div class="cart-bar-arrow">↑</div>
+  </div>
+</div>
+
+<!-- SERVER BELL -->
+<div class="server-bell" id="serverBell" onclick="openServerDrawer()">🔔</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TABLE_NO = new URLSearchParams(window.location.search).get('table') || '?';
+const CONFIG = {
+  restaurantName: "Myteria",
+  whatsappNumber: "91XXXXXXXXXX",
+  currency: "₹",
+  table: TABLE_NO
+};
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UPGRADE 4: SOLD OUT & BESTSELLER DATA
+// Edit these sets to manage the menu live
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const SOLD_OUT_IDS = new Set([
+  // Add item IDs here to mark as sold out, e.g.: "pz5", "bi10"
+]);
+
+const BADGE_TAGS = {
+  // "itemId": "bestseller" | "new" | "soldout"
+  "hd5":  "bestseller",
+  "cd2":  "bestseller",
+  "bi9":  "bestseller",
+  "td7":  "bestseller",
+  "mc14": "bestseller",
+  "pz5":  "bestseller",
+  "sk7":  "new",
+  "de5":  "bestseller",
+  "sh8":  "bestseller",
+  "mk2":  "bestseller",
+};
+
+const CROSS_SELL_MAP = {
+  "Hot Drinks": ["de3", "sk3", "sk5"],
+  "Cold Drinks": ["sk1", "sk7", "de2"],
+  "Pizza": ["cd1", "cd2", "sk1"],
+  "Pasta & Noodles": ["sp1", "sp3", "sk3"],
+  "Sandwiches & Burgers": ["sk1", "sk7", "cd9"],
+  "Snacks & Soups": ["cd2", "hd5", "hd13"],
+  "Starters": ["br1", "br2", "cd2"],
+  "Chinese": ["fr1", "fr2", "cd9"],
+  "Tandoor": ["br2", "br3", "sa2"],
+  "Main Course": ["br1", "br2", "rc2"],
+  "Breads & Rice": ["mc14", "mc9", "mc2"],
+  "Biryani": ["sa2", "sa3", "sp5"],
+  "Desserts": ["hd5", "cd2", "hd13"]
+};
+
+const MENU = [
+  {id:"hd1",  category:"Hot Drinks", type:null, name:"Espresso",                desc:"Classic 30ml Italian espresso shot",                        basePrice:90,  variants:[], comboEligible:false},
+  {id:"hd2",  category:"Hot Drinks", type:null, name:"Macchiato",               desc:"Espresso with a dash of steamed milk foam",                  basePrice:100, variants:[], comboEligible:false},
+  {id:"hd3",  category:"Hot Drinks", type:null, name:"Americano",               desc:"Espresso diluted with hot water",                            basePrice:100, variants:[], comboEligible:false},
+  {id:"hd4",  category:"Hot Drinks", type:null, name:"Affogato",                desc:"Espresso shot poured over ice cream",                        basePrice:110, variants:[], comboEligible:false},
+  {id:"hd5",  category:"Hot Drinks", type:null, name:"Cappuccino",              desc:"Espresso with steamed milk and thick foam",                  basePrice:140, variants:[], comboEligible:false},
+  {id:"hd6",  category:"Hot Drinks", type:null, name:"Café Mocha",              desc:"Espresso with chocolate and steamed milk",                   basePrice:150, variants:[], comboEligible:false},
+  {id:"hd7",  category:"Hot Drinks", type:null, name:"Café Latte",              desc:"Espresso with steamed milk and light foam",                  basePrice:160, variants:[], comboEligible:false},
+  {id:"hd8",  category:"Hot Drinks", type:null, name:"Café Caramel",            desc:"Espresso with caramel syrup and steamed milk",               basePrice:170, variants:[], comboEligible:false},
+  {id:"hd9",  category:"Hot Drinks", type:null, name:"Café Hazelnut",           desc:"Espresso with hazelnut syrup and steamed milk",              basePrice:170, variants:[], comboEligible:false},
+  {id:"hd10", category:"Hot Drinks", type:null, name:"Irish Coffee",             desc:"Espresso with whiskey and whipped cream",                    basePrice:170, variants:[], comboEligible:false},
+  {id:"hd11", category:"Hot Drinks", type:null, name:"Popcorn Caramel Latte",   desc:"Buttery caramel popcorn latte",                              basePrice:180, variants:[], comboEligible:false},
+  {id:"hd12", category:"Hot Drinks", type:null, name:"Popcorn Café Latte",      desc:"Popcorn-infused latte with sweet finish",                    basePrice:180, variants:[], comboEligible:false},
+  {id:"hd13", category:"Hot Drinks", type:null, name:"Hot Chocolate",            desc:"Rich and creamy classic hot chocolate",                      basePrice:150, variants:[], comboEligible:false},
+  {id:"hd14", category:"Hot Drinks", type:null, name:"Hot Chocolate Truffle",    desc:"Luxurious hot chocolate with truffle richness",              basePrice:170, variants:[], comboEligible:false},
+  {id:"hd15", category:"Hot Drinks", type:null, name:"Assam Tea",               desc:"Full-bodied premium Assam blend",                            basePrice:100, variants:[], comboEligible:false},
+  {id:"hd16", category:"Hot Drinks", type:null, name:"Green Tea",               desc:"Light, antioxidant-rich green tea",                          basePrice:100, variants:[], comboEligible:false},
+  {id:"hd17", category:"Hot Drinks", type:null, name:"Lemon Ginger Tea",        desc:"Zingy lemon with fresh ginger",                              basePrice:100, variants:[], comboEligible:false},
+  {id:"hd18", category:"Hot Drinks", type:null, name:"Ginger Honey Tea",        desc:"Warming ginger tea with pure honey",                         basePrice:100, variants:[], comboEligible:false},
+  {id:"cd1",  category:"Cold Drinks", type:null, name:"Frappe",                       desc:"Chilled blended coffee, creamy and smooth",                 basePrice:175, variants:[], comboEligible:false},
+  {id:"cd2",  category:"Cold Drinks", type:null, name:"Frappe Mocha",                 desc:"Blended coffee with rich mocha",                            basePrice:185, variants:[], comboEligible:false},
+  {id:"cd3",  category:"Cold Drinks", type:null, name:"Brownie Blended Coffee",        desc:"Thick coffee shake with brownie pieces",                     basePrice:200, variants:[], comboEligible:false},
+  {id:"cd4",  category:"Cold Drinks", type:null, name:"Blended Mint Mocha",            desc:"Refreshing mint with mocha coffee blend",                    basePrice:200, variants:[], comboEligible:false},
+  {id:"cd5",  category:"Cold Drinks", type:null, name:"Frappe with Cream & Cookies",   desc:"Frappe topped with cream and Oreo cookies",                  basePrice:210, variants:[], comboEligible:false},
+  {id:"cd6",  category:"Cold Drinks", type:null, name:"Caramel Frappe",                desc:"Smooth coffee blend with caramel swirl",                     basePrice:200, variants:[], comboEligible:false},
+  {id:"cd7",  category:"Cold Drinks", type:null, name:"Hazelnut Frappe",               desc:"Coffee frappe with hazelnut syrup",                          basePrice:200, variants:[], comboEligible:false},
+  {id:"cd8",  category:"Cold Drinks", type:null, name:"Frappe Mocha + Extra Ice Cream",desc:"Mocha frappe with an extra scoop of ice cream",              basePrice:235, variants:[], comboEligible:false},
+  {id:"cd9",  category:"Cold Drinks", type:null, name:"Lemon Ice Tea",                 desc:"Classic chilled lemon iced tea",                             basePrice:130, variants:[], comboEligible:false},
+  {id:"cd10", category:"Cold Drinks", type:null, name:"Peach Ice Tea",                 desc:"Fruity chilled peach iced tea",                              basePrice:140, variants:[], comboEligible:false},
+  {id:"cd11", category:"Cold Drinks", type:null, name:"Lychee Ice Tea",                desc:"Delicate lychee-infused iced tea",                           basePrice:140, variants:[], comboEligible:false},
+  {id:"cd12", category:"Cold Drinks", type:null, name:"Mint Ice Tea",                  desc:"Refreshing mint iced tea",                                   basePrice:140, variants:[], comboEligible:false},
+  {id:"cd13", category:"Cold Drinks", type:"veg", name:"Plain Lassi",                 desc:"Classic Indian yoghurt drink",                               basePrice:130, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Sweet",price:0},{label:"Salty",price:0}]}], comboEligible:false},
+  {id:"cd14", category:"Cold Drinks", type:"veg", name:"Mango Lassi",                 desc:"Thick yoghurt with Alphonso mango pulp",                     basePrice:160, variants:[], comboEligible:false},
+  {id:"cd15", category:"Cold Drinks", type:"veg", name:"Strawberry Lassi",            desc:"Creamy yoghurt with fresh strawberry",                       basePrice:160, variants:[], comboEligible:false},
+  {id:"cd16", category:"Cold Drinks", type:"veg", name:"Rasmalai Lassi",              desc:"RCD Special — lassi with rasmalai richness",                 basePrice:170, variants:[], comboEligible:false},
+  {id:"sh1",  category:"Cold Drinks", type:null, name:"Pineapple Shake",              desc:"Tropical pineapple milkshake",                               basePrice:195, variants:[], comboEligible:false},
+  {id:"sh2",  category:"Cold Drinks", type:null, name:"Black Currant Shake",          desc:"Rich black currant milkshake",                               basePrice:195, variants:[], comboEligible:false},
+  {id:"sh3",  category:"Cold Drinks", type:null, name:"Strawberry Shake",             desc:"Fresh strawberry milkshake",                                 basePrice:195, variants:[], comboEligible:false},
+  {id:"sh4",  category:"Cold Drinks", type:null, name:"Lychee Shake",                 desc:"Delicate lychee milkshake",                                  basePrice:195, variants:[], comboEligible:false},
+  {id:"sh5",  category:"Cold Drinks", type:null, name:"BubbleGum Shake",              desc:"Fun bubblegum-flavoured shake",                              basePrice:195, variants:[], comboEligible:false},
+  {id:"sh6",  category:"Cold Drinks", type:null, name:"Kulfi Shake",                  desc:"Classic Indian kulfi blended into a shake",                  basePrice:195, variants:[], comboEligible:false},
+  {id:"sh7",  category:"Cold Drinks", type:null, name:"Oreo Shake",                   desc:"Creamy shake blended with Oreo cookies",                     basePrice:195, variants:[], comboEligible:false},
+  {id:"sh8",  category:"Cold Drinks", type:null, name:"Chocolate Monk",               desc:"Indulgent chocolate monk shake",                             basePrice:195, variants:[], comboEligible:false},
+  {id:"sh9",  category:"Cold Drinks", type:null, name:"Brownie Shake",                desc:"Thick shake with brownie crumbles",                          basePrice:195, variants:[], comboEligible:false},
+  {id:"sh10", category:"Cold Drinks", type:null, name:"KitKat Shake",                 desc:"KitKat chocolate wafer blended shake",                       basePrice:195, variants:[], comboEligible:false},
+  {id:"sh11", category:"Cold Drinks", type:null, name:"Mango Shake",                  desc:"Classic mango milkshake",                                    basePrice:195, variants:[], comboEligible:false},
+  {id:"sh12", category:"Cold Drinks", type:null, name:"Banana Caramel Shake",         desc:"Banana and caramel blended milkshake",                       basePrice:195, variants:[], comboEligible:false},
+  {id:"sh13", category:"Cold Drinks", type:null, name:"Vanilla Shake",                desc:"Classic creamy vanilla milkshake",                           basePrice:195, variants:[], comboEligible:false},
+  {id:"sh14", category:"Cold Drinks", type:null, name:"Piña Colada",                  desc:"Tropical coconut and pineapple blend",                       basePrice:195, variants:[], comboEligible:false},
+  {id:"sh15", category:"Cold Drinks", type:null, name:"Fruit Punch",                  desc:"Mixed fruit punch shake",                                    basePrice:195, variants:[], comboEligible:false},
+  {id:"sh16", category:"Cold Drinks", type:null, name:"Caramel Popcorn Shake",        desc:"Caramel popcorn blended shake",                              basePrice:195, variants:[], comboEligible:false},
+  {id:"sh17", category:"Cold Drinks", type:null, name:"Coconut Shake",                desc:"Creamy fresh coconut milkshake",                             basePrice:200, variants:[], comboEligible:false},
+  {id:"sh18", category:"Cold Drinks", type:null, name:"Rasbhari Rasmalai Shake",      desc:"Rasbhari and rasmalai blended shake",                        basePrice:200, variants:[], comboEligible:false},
+  {id:"sh19", category:"Cold Drinks", type:null, name:"Firni Faluda Shake",           desc:"RCD Special — firni and faluda shake",                       basePrice:200, variants:[], comboEligible:false},
+  {id:"sh20", category:"Cold Drinks", type:null, name:"Rose Faluda Shake",            desc:"Rose syrup faluda shake",                                    basePrice:200, variants:[], comboEligible:false},
+  {id:"sh21", category:"Cold Drinks", type:null, name:"Masala Badam Shake",           desc:"Warm spiced almond milkshake",                               basePrice:200, variants:[], comboEligible:false},
+  {id:"sh22", category:"Cold Drinks", type:null, name:"Red Velvet Shake",             desc:"RCD Special — red velvet cake shake",                        basePrice:200, variants:[], comboEligible:false},
+  {id:"mk1",  category:"Cold Drinks", type:null, name:"Fresh Lime Soda",              desc:"Classic lime soda",                                          basePrice:190, variants:[], comboEligible:false},
+  {id:"mk2",  category:"Cold Drinks", type:null, name:"Virgin Mojito",                desc:"Lime, mint, sugar, soda — the classic",                      basePrice:190, variants:[], comboEligible:false},
+  {id:"mk3",  category:"Cold Drinks", type:null, name:"Mango Mojito",                 desc:"Mango pulp mojito with fresh mint",                          basePrice:190, variants:[], comboEligible:false},
+  {id:"mk4",  category:"Cold Drinks", type:null, name:"Blue Hawaiian",                desc:"Tropical blue mocktail with pineapple",                      basePrice:190, variants:[], comboEligible:false},
+  {id:"mk5",  category:"Cold Drinks", type:null, name:"Orange Blast",                 desc:"Zesty orange and soda mocktail",                             basePrice:190, variants:[], comboEligible:false},
+  {id:"mk6",  category:"Cold Drinks", type:null, name:"Ginger Ale",                   desc:"House ginger ale mocktail",                                  basePrice:190, variants:[], comboEligible:false},
+  {id:"mk7",  category:"Cold Drinks", type:null, name:"Chilli Guava Mojito",         desc:"Spicy guava mojito with a chilli kick",                      basePrice:190, variants:[], comboEligible:false},
+  {id:"mk8",  category:"Cold Drinks", type:null, name:"Masala Lemonade",              desc:"Tangy lemonade with Indian spice blend",                     basePrice:190, variants:[], comboEligible:false},
+  {id:"mk9",  category:"Cold Drinks", type:null, name:"Spicy Mango Mojito",          desc:"Mango mojito with a spicy twist",                            basePrice:190, variants:[], comboEligible:false},
+  {id:"mk10", category:"Cold Drinks", type:null, name:"Kala Khatta Mojito",           desc:"Jamun and tamarind tangy mocktail",                          basePrice:200, variants:[], comboEligible:false},
+  {id:"mk11", category:"Cold Drinks", type:null, name:"Passion Fruit Mojito",         desc:"Tropical passion fruit mojito",                              basePrice:200, variants:[], comboEligible:false},
+  {id:"mk12", category:"Cold Drinks", type:null, name:"Raspberry Mojito",             desc:"Fresh raspberry mojito with lime",                           basePrice:200, variants:[], comboEligible:false},
+  {id:"mk13", category:"Cold Drinks", type:null, name:"Green Apple Fizz",             desc:"Crisp green apple sparkling mocktail",                       basePrice:200, variants:[], comboEligible:false},
+  {id:"mk14", category:"Cold Drinks", type:null, name:"Watermelon Mojito",            desc:"Refreshing watermelon mojito",                               basePrice:200, variants:[], comboEligible:false},
+  {id:"sd1",  category:"Cold Drinks", type:null, name:"Coke",                         desc:"",                                                           basePrice:99,  variants:[], comboEligible:false},
+  {id:"sd2",  category:"Cold Drinks", type:null, name:"Sprite",                       desc:"",                                                           basePrice:99,  variants:[], comboEligible:false},
+  {id:"cn1",  category:"Pizza", type:"veg",    name:"Veg Canopy",                   desc:"Chef's special vegetarian canopy",                           basePrice:250, variants:[], comboEligible:false},
+  {id:"cn2",  category:"Pizza", type:"nonveg", name:"Chicken Canopy",               desc:"Chef's special chicken canopy",                              basePrice:290, variants:[], comboEligible:false},
+  {id:"pz1",  category:"Pizza", type:"veg",    name:"Veg Paneer Tikka Pizza",       desc:"Tandoori paneer on tangy pizza base",                        basePrice:375, variants:[], comboEligible:false},
+  {id:"pz2",  category:"Pizza", type:"veg",    name:"Veg Barbeque Pizza",           desc:"Smoky barbecue vegetables on pizza",                         basePrice:395, variants:[], comboEligible:false},
+  {id:"pz3",  category:"Pizza", type:"veg",    name:"Veg Tandoori Paneer Pizza",    desc:"Tandoor-spiced paneer with peppers",                         basePrice:395, variants:[], comboEligible:false},
+  {id:"pz4",  category:"Pizza", type:"veg",    name:"Smoked Paneer Pizza",          desc:"Chef Special — smoky paneer on pizza",                       basePrice:410, variants:[], comboEligible:false},
+  {id:"pz5",  category:"Pizza", type:"veg",    name:"Veg Cheese Burst Pizza",       desc:"Cheese-stuffed crust with fresh vegetables",                 basePrice:465, variants:[], comboEligible:false},
+  {id:"pz6",  category:"Pizza", type:"nonveg", name:"Chicken Tikka Pizza",          desc:"Tandoori chicken tikka on crispy base",                      basePrice:415, variants:[], comboEligible:false},
+  {id:"pz7",  category:"Pizza", type:"nonveg", name:"Tandoori Chicken Pizza",       desc:"Smoky tandoori chicken with peppers",                        basePrice:415, variants:[], comboEligible:false},
+  {id:"pz8",  category:"Pizza", type:"nonveg", name:"Chicken Barbeque Pizza",       desc:"BBQ chicken with onions and peppers",                        basePrice:395, variants:[], comboEligible:false},
+  {id:"pz9",  category:"Pizza", type:"nonveg", name:"Smoked Chicken Pizza",         desc:"Chef Special — smoked chicken pizza",                        basePrice:465, variants:[], comboEligible:false},
+  {id:"pz10", category:"Pizza", type:"nonveg", name:"Chicken Cheese Burst Pizza",   desc:"Cheese-stuffed crust with spiced chicken",                   basePrice:500, variants:[], comboEligible:false},
+  {id:"pa1", category:"Pasta & Noodles", type:"veg",    name:"Penne Pasta (Veg)",         desc:"Classic penne — choose your sauce", basePrice:290, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red (Arrabbiata)",price:0},{label:"White (Béchamel)",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa2", category:"Pasta & Noodles", type:"nonveg", name:"Penne Pasta (Non-Veg)",     desc:"Penne with chicken — choose sauce",  basePrice:320, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa3", category:"Pasta & Noodles", type:"veg",    name:"Macaroni Pasta (Veg)",      desc:"Macaroni — choose your sauce",       basePrice:290, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa4", category:"Pasta & Noodles", type:"nonveg", name:"Macaroni Pasta (Non-Veg)",  desc:"Macaroni with chicken — choose sauce",basePrice:320, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa5", category:"Pasta & Noodles", type:"veg",    name:"Veg Aglio e Olio",          desc:"Garlic, olive oil, parsley",          basePrice:305, variants:[], comboEligible:false},
+  {id:"pa6", category:"Pasta & Noodles", type:"veg",    name:"Baked Pasta (Veg)",         desc:"Oven-baked pasta — choose sauce",     basePrice:300, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa7", category:"Pasta & Noodles", type:"nonveg", name:"Baked Pasta (Non-Veg)",     desc:"Baked chicken pasta — choose sauce",  basePrice:320, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa8", category:"Pasta & Noodles", type:"veg",    name:"Spaghetti (Veg)",           desc:"Spaghetti — choose your sauce",       basePrice:350, variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"pa9", category:"Pasta & Noodles", type:"nonveg", name:"Spaghetti (Non-Veg)",       desc:"Spaghetti with chicken — choose sauce",basePrice:380,variants:[{group:"Sauce",type:"radio",required:true,options:[{label:"Red",price:0},{label:"White",price:0},{label:"Mix",price:0}]}], comboEligible:false},
+  {id:"nd1",  category:"Pasta & Noodles", type:"veg",    name:"Veg Hakka Noodles",          desc:"Wok-tossed vegetable noodles",   basePrice:240, variants:[], comboEligible:false},
+  {id:"nd2",  category:"Pasta & Noodles", type:"veg",    name:"Mix Veg Hakka Noodles",       desc:"Hakka noodles with mixed vegetables", basePrice:270, variants:[], comboEligible:false},
+  {id:"nd3",  category:"Pasta & Noodles", type:"veg",    name:"Paneer Hakka Noodles",        desc:"Hakka noodles with cottage cheese",   basePrice:280, variants:[], comboEligible:false},
+  {id:"nd4",  category:"Pasta & Noodles", type:"veg",    name:"Veg Pan Fried Noodles",       desc:"Crispy-bottomed pan-fried veg noodles",basePrice:285, variants:[], comboEligible:false},
+  {id:"nd5",  category:"Pasta & Noodles", type:"veg",    name:"Singapore Noodles (Veg)",     desc:"Spicy Singapore-style thin noodles",  basePrice:295, variants:[], comboEligible:false},
+  {id:"nd6",  category:"Pasta & Noodles", type:"veg",    name:"Veg American Chopsuey",       desc:"Crispy noodles with sweet-sour veg sauce",basePrice:290, variants:[], comboEligible:false},
+  {id:"nd7",  category:"Pasta & Noodles", type:"veg",    name:"Chilli Garlic Noodles (Veg)", desc:"Fiery garlic chilli tossed noodles",  basePrice:305, variants:[], comboEligible:false},
+  {id:"nd8",  category:"Pasta & Noodles", type:"egg",    name:"Egg Hakka Noodles",           desc:"Hakka noodles tossed with egg",       basePrice:265, variants:[], comboEligible:false},
+  {id:"nd9",  category:"Pasta & Noodles", type:"nonveg", name:"Chicken Hakka Noodles",       desc:"Hakka noodles with chicken strips",   basePrice:280, variants:[], comboEligible:false},
+  {id:"nd10", category:"Pasta & Noodles", type:"nonveg", name:"Chicken Pan Fried Noodles",   desc:"Pan-fried chicken noodles",           basePrice:330, variants:[], comboEligible:false},
+  {id:"nd11", category:"Pasta & Noodles", type:"nonveg", name:"Chicken Singapore Noodles",   desc:"Spicy Singapore-style chicken noodles",basePrice:335, variants:[], comboEligible:false},
+  {id:"nd12", category:"Pasta & Noodles", type:"nonveg", name:"Chicken Chilli Garlic Noodles",desc:"Fiery chicken garlic noodles",       basePrice:340, variants:[], comboEligible:false},
+  {id:"nd13", category:"Pasta & Noodles", type:"nonveg", name:"Chicken American Chopsuey",   desc:"Crispy noodles with sweet-sour chicken sauce",basePrice:330, variants:[], comboEligible:false},
+  {id:"sw1",  category:"Sandwiches & Burgers", type:"veg",    name:"Veg Cheese Sandwich",              desc:"Grilled sandwich with cheese and vegetables",                basePrice:170, variants:[], comboEligible:true},
+  {id:"sw2",  category:"Sandwiches & Burgers", type:"veg",    name:"Veg Cheese Corn Sandwich",         desc:"Cheese and sweet corn grilled sandwich",                     basePrice:215, variants:[], comboEligible:true},
+  {id:"sw3",  category:"Sandwiches & Burgers", type:"veg",    name:"Veg Triple Decker",                desc:"Chef Special — three-layer vegetable sandwich",              basePrice:230, variants:[], comboEligible:true},
+  {id:"sw4",  category:"Sandwiches & Burgers", type:"veg",    name:"Paneer Tikka Sandwich",            desc:"Tandoori paneer in a toasted sandwich",                      basePrice:230, variants:[], comboEligible:true},
+  {id:"sw5",  category:"Sandwiches & Burgers", type:"nonveg", name:"Chicken Cheese Sandwich",          desc:"Grilled chicken with cheese",                                basePrice:220, variants:[], comboEligible:true},
+  {id:"sw6",  category:"Sandwiches & Burgers", type:"nonveg", name:"Chicken Tikka Sandwich",           desc:"Spiced chicken tikka in toasted bread",                      basePrice:240, variants:[], comboEligible:true},
+  {id:"sw7",  category:"Sandwiches & Burgers", type:"nonveg", name:"Club Chicken Triple Decker",       desc:"Chef Special — three-layer club sandwich",                   basePrice:260, variants:[], comboEligible:true},
+  {id:"bg1",  category:"Sandwiches & Burgers", type:"veg",    name:"Veg Cheese Burger",                desc:"Crispy veg patty with cheese and fresh veggies",             basePrice:139, variants:[], comboEligible:true},
+  {id:"bg2",  category:"Sandwiches & Burgers", type:"veg",    name:"Paneer Cheese Burger",             desc:"Spiced paneer patty with cheese",                            basePrice:159, variants:[], comboEligible:true},
+  {id:"bg3",  category:"Sandwiches & Burgers", type:"nonveg", name:"Chicken Cheese Burger",            desc:"Juicy chicken patty with cheese",                            basePrice:180, variants:[], comboEligible:true},
+  {id:"bg4",  category:"Sandwiches & Burgers", type:"nonveg", name:"Egg & Chicken Cheese Burger",      desc:"Chicken patty with fried egg and cheese",                    basePrice:200, variants:[], comboEligible:true},
+  {id:"sk1",  category:"Snacks & Soups", type:"veg",    name:"French Fries",              desc:"Crispy golden potato fries",               basePrice:130, variants:[], comboEligible:false},
+  {id:"sk2",  category:"Snacks & Soups", type:"veg",    name:"V Fries (RCD Special)",     desc:"Special seasoned fries — RCD signature",   basePrice:160, variants:[], comboEligible:false},
+  {id:"sk3",  category:"Snacks & Soups", type:"veg",    name:"Cheese Garlic Bread",       desc:"Toasted garlic bread with melted cheese",  basePrice:155, variants:[], comboEligible:false},
+  {id:"sk4",  category:"Snacks & Soups", type:"veg",    name:"Herby Cheese Garlic Bread", desc:"Herb-infused cheese garlic bread",          basePrice:155, variants:[], comboEligible:false},
+  {id:"sk5",  category:"Snacks & Soups", type:"veg",    name:"Cheese Chilli Toast",       desc:"Spicy cheese chilli toast",                basePrice:155, variants:[], comboEligible:false},
+  {id:"sk6",  category:"Snacks & Soups", type:"veg",    name:"Veg Nuggets",               desc:"Crispy breaded vegetable nuggets",          basePrice:160, variants:[], comboEligible:false},
+  {id:"sk7",  category:"Snacks & Soups", type:"veg",    name:"Cheesy French Fries",       desc:"French fries loaded with cheese sauce",    basePrice:175, variants:[], comboEligible:false},
+  {id:"sk8",  category:"Snacks & Soups", type:"veg",    name:"Assorted Veg Pakodas",      desc:"Crispy assorted vegetable fritters",        basePrice:200, variants:[], comboEligible:false},
+  {id:"sk9",  category:"Snacks & Soups", type:"veg",    name:"Paneer Kurkure",            desc:"Crispy paneer fritters with spices",        basePrice:220, variants:[], comboEligible:false},
+  {id:"sk10", category:"Snacks & Soups", type:"nonveg", name:"Chicken Nuggets",           desc:"Golden fried chicken nuggets",              basePrice:250, variants:[], comboEligible:false},
+  {id:"sp1",  category:"Snacks & Soups", type:"veg",    name:"Cream of Tomato",           desc:"Classic creamy tomato soup",                basePrice:110, variants:[], comboEligible:false},
+  {id:"sp2",  category:"Snacks & Soups", type:"nonveg", name:"Cream of Chicken",          desc:"Rich and creamy chicken soup",              basePrice:150, variants:[], comboEligible:false},
+  {id:"sp3",  category:"Snacks & Soups", type:"veg",    name:"Lemon Coriander Soup (Veg)",desc:"Light lemony soup with fresh coriander",   basePrice:130, variants:[], comboEligible:false},
+  {id:"sp4",  category:"Snacks & Soups", type:"nonveg", name:"Lemon Coriander Soup (Non-Veg)",desc:"Lemony chicken soup with coriander",   basePrice:150, variants:[], comboEligible:false},
+  {id:"sp5",  category:"Snacks & Soups", type:"veg",    name:"Manchow Soup (Veg)",        desc:"Chinese soup with crispy noodles",          basePrice:130, variants:[], comboEligible:false},
+  {id:"sp6",  category:"Snacks & Soups", type:"nonveg", name:"Manchow Soup (Non-Veg)",    desc:"Chicken manchow with crispy noodles",       basePrice:150, variants:[], comboEligible:false},
+  {id:"sp7",  category:"Snacks & Soups", type:"veg",    name:"Clear Soup (Veg)",          desc:"Light clear vegetable broth",               basePrice:130, variants:[], comboEligible:false},
+  {id:"sp8",  category:"Snacks & Soups", type:"nonveg", name:"Clear Soup (Non-Veg)",      desc:"Delicate clear chicken broth",              basePrice:150, variants:[], comboEligible:false},
+  {id:"sp9",  category:"Snacks & Soups", type:"veg",    name:"Hot & Sour Soup (Veg)",     desc:"Spicy-tangy Chinese soup",                  basePrice:150, variants:[], comboEligible:false},
+  {id:"sp10", category:"Snacks & Soups", type:"nonveg", name:"Hot & Sour Soup (Non-Veg)", desc:"Spicy-tangy chicken soup",                  basePrice:170, variants:[], comboEligible:false},
+  {id:"sp11", category:"Snacks & Soups", type:"veg",    name:"Sweet Corn Soup (Veg)",     desc:"Creamy sweet corn soup",                    basePrice:120, variants:[], comboEligible:false},
+  {id:"sp12", category:"Snacks & Soups", type:"nonveg", name:"Sweet Corn Soup (Non-Veg)", desc:"Sweet corn and chicken soup",               basePrice:140, variants:[], comboEligible:false},
+  {id:"st1",  category:"Starters", type:"veg",    name:"Paneer Kathi Roll",          desc:"Spiced paneer rolled in flaky paratha",      basePrice:200, variants:[], comboEligible:false},
+  {id:"st2",  category:"Starters", type:"veg",    name:"Veg Spring Roll",            desc:"Crispy fried spring rolls with vegetables",  basePrice:220, variants:[], comboEligible:false},
+  {id:"st3",  category:"Starters", type:"veg",    name:"American Corn Salt & Pepper",desc:"Crispy sweet corn tossed with salt & pepper",basePrice:220, variants:[], comboEligible:false},
+  {id:"st4",  category:"Starters", type:"nonveg", name:"Chicken Kathi Roll",         desc:"Spiced chicken rolled in flaky paratha",     basePrice:230, variants:[], comboEligible:false},
+  {id:"st5",  category:"Starters", type:"nonveg", name:"Chicken Spring Roll",        desc:"Crispy spring rolls with chicken filling",   basePrice:240, variants:[], comboEligible:false},
+  {id:"st6",  category:"Starters", type:"veg",    name:"Cheese Balls (6 pcs)",       desc:"Golden fried cheese balls, crispy outside, gooey inside",basePrice:250, variants:[], comboEligible:false},
+  {id:"st7",  category:"Starters", type:"veg",    name:"Crispy Honey Potato",        desc:"Crispy potatoes glazed with honey sauce",    basePrice:275, variants:[], comboEligible:false},
+  {id:"st8",  category:"Starters", type:"veg",    name:"Crispy Baby Corn",           desc:"Lightly battered crispy baby corn",          basePrice:280, variants:[], comboEligible:false},
+  {id:"st9",  category:"Starters", type:"veg",    name:"Schezwan Baby Corn",         desc:"Baby corn in fiery schezwan sauce",          basePrice:295, variants:[], comboEligible:false},
+  {id:"st10", category:"Starters", type:"nonveg", name:"Schezwan Crispy Chicken",    desc:"Chicken tossed in spicy schezwan sauce",     basePrice:320, variants:[], comboEligible:false},
+  {id:"st11", category:"Starters", type:"nonveg", name:"Chicken 65 (6 pcs)",         desc:"South Indian-style spicy fried chicken",     basePrice:350, variants:[], comboEligible:false},
+  {id:"st12", category:"Starters", type:"nonveg", name:"Chicken Salt & Pepper",      desc:"Crispy chicken with salt & pepper seasoning",basePrice:360, variants:[], comboEligible:false},
+  {id:"st13", category:"Starters", type:"nonveg", name:"Chicken Lollipop",           desc:"Classic spicy chicken lollipop",             basePrice:400, variants:[], comboEligible:false},
+  {id:"st14", category:"Starters", type:"nonveg", name:"Drums of Heaven (6 pcs)",    desc:"Indo-Chinese chicken lollipops in fiery sauce",basePrice:450, variants:[], comboEligible:false},
+  {id:"ch1",  category:"Chinese", type:"veg",    name:"Veg Manchurian",          desc:"Veg balls in Manchurian sauce",              basePrice:260, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch2",  category:"Chinese", type:"veg",    name:"Chilli Paneer",           desc:"Crispy paneer tossed with peppers",          basePrice:315, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch3",  category:"Chinese", type:"veg",    name:"Chilly Mushroom",         desc:"Sautéed mushroom in chilli sauce",           basePrice:330, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch4",  category:"Chinese", type:"nonveg", name:"Chicken Manchurian",      desc:"Chicken in classic Manchurian sauce",        basePrice:310, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch5",  category:"Chinese", type:"nonveg", name:"Chicken Chilli",          desc:"Crispy chicken tossed with green chilli",   basePrice:330, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch6",  category:"Chinese", type:"nonveg", name:"Garlic Chicken",          desc:"Chicken in bold garlic sauce",               basePrice:375, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"ch7",  category:"Chinese", type:"nonveg", name:"Lemon Garlic Chicken",    desc:"Tangy lemon with garlic-tossed chicken",     basePrice:385, variants:[{group:"Style",type:"radio",required:true,options:[{label:"Dry",price:0},{label:"Gravy",price:0}]}], comboEligible:false},
+  {id:"fr1",  category:"Chinese", type:"veg",    name:"Veg Fried Rice",          desc:"Wok-tossed fried rice with vegetables",      basePrice:215, variants:[], comboEligible:false},
+  {id:"fr2",  category:"Chinese", type:"veg",    name:"Chilli Garlic Fried Rice", desc:"Fried rice with chilli and garlic",          basePrice:230, variants:[], comboEligible:false},
+  {id:"fr3",  category:"Chinese", type:"veg",    name:"Mixed Veg Fried Rice",    desc:"Fried rice with mixed vegetables",           basePrice:240, variants:[], comboEligible:false},
+  {id:"fr4",  category:"Chinese", type:"veg",    name:"Schezwan Fried Rice (Veg)",desc:"Spicy Schezwan fried rice",                 basePrice:280, variants:[], comboEligible:false},
+  {id:"fr5",  category:"Chinese", type:"egg",    name:"Egg Fried Rice",          desc:"Wok-tossed fried rice with egg",             basePrice:230, variants:[], comboEligible:false},
+  {id:"fr6",  category:"Chinese", type:"nonveg", name:"Chicken Fried Rice",      desc:"Fried rice with chicken strips",             basePrice:270, variants:[], comboEligible:false},
+  {id:"fr7",  category:"Chinese", type:"nonveg", name:"Schezwan Chicken Fried Rice",desc:"Spicy schezwan chicken fried rice",        basePrice:270, variants:[], comboEligible:false},
+  {id:"fr8",  category:"Chinese", type:"nonveg", name:"Egg & Chicken Fried Rice", desc:"Fried rice with egg and chicken",            basePrice:300, variants:[], comboEligible:false},
+  {id:"cc1",  category:"Chinese", type:"veg",    name:"Chinese Veg Combo",        desc:"Veg Noodles/Fried Rice + Chilli Paneer Gravy",basePrice:290, variants:[], comboEligible:false},
+  {id:"cc2",  category:"Chinese", type:"nonveg", name:"Chinese Non-Veg Combo",    desc:"Chicken Noodles/Fried Rice + Chilli Chicken Gravy",basePrice:310,variants:[], comboEligible:false},
+  {id:"td1",  category:"Tandoor", type:"veg",    name:"Veg Seekh Kebab (8 pcs)",      desc:"Spiced vegetable seekh kebab from tandoor",  basePrice:220, variants:[], comboEligible:false},
+  {id:"td2",  category:"Tandoor", type:"veg",    name:"Soya Seekh Kebab",              desc:"Protein-rich soya seekh kebab",              basePrice:240, variants:[], comboEligible:false},
+  {id:"td3",  category:"Tandoor", type:"veg",    name:"Hara Bhara Kebab",              desc:"Green spinach and pea kebab",                basePrice:260, variants:[], comboEligible:false},
+  {id:"td4",  category:"Tandoor", type:"veg",    name:"Soya Shami Kebab",              desc:"Soft and spiced soya shami kebabs",          basePrice:290, variants:[], comboEligible:false},
+  {id:"td5",  category:"Tandoor", type:"veg",    name:"Dahi Ke Kebab",                 desc:"Hung curd and paneer kebab",                 basePrice:320, variants:[], comboEligible:false},
+  {id:"td6",  category:"Tandoor", type:"veg",    name:"Stuffed Mushroom Tikka",        desc:"Cheese-stuffed mushrooms from tandoor",      basePrice:335, variants:[], comboEligible:false},
+  {id:"td7",  category:"Tandoor", type:"veg",    name:"Paneer Tikka (8 pcs)",          desc:"Marinated cottage cheese chargrilled in tandoor",basePrice:360, variants:[], comboEligible:false},
+  {id:"td8",  category:"Tandoor", type:"veg",    name:"3 Idiot Paneer Tikka",          desc:"Chef Special — three-style paneer tikka",    basePrice:375, variants:[], comboEligible:false},
+  {id:"td9",  category:"Tandoor", type:"veg",    name:"Paneer Malai Tikka (8 pcs)",    desc:"Creamy malai-marinated paneer tikka",        basePrice:380, variants:[], comboEligible:false},
+  {id:"td10", category:"Tandoor", type:"veg",    name:"Tandoori Soya Chaap",           desc:"Soya chaap marinated and tandoor-cooked",    basePrice:380, variants:[], comboEligible:false},
+  {id:"td11", category:"Tandoor", type:"veg",    name:"Afghani Soya Chaap",            desc:"Creamy Afghani marinade soya chaap",         basePrice:395, variants:[], comboEligible:false},
+  {id:"td12", category:"Tandoor", type:"veg",    name:"Veg Tandoori Platter (10 pcs)", desc:"RCD Special — Paneer Tikka 2, Malai Tikka 2, Achari Paneer 2, Dahi Kebab 2, Hara Bhara/Seekh 2",basePrice:400, variants:[], comboEligible:false},
+  {id:"td13", category:"Tandoor", type:"nonveg", name:"Chicken Seekh Kebab (8 pcs)",   desc:"Minced chicken seekh kebab from tandoor",    basePrice:340, variants:[], comboEligible:false},
+  {id:"td14", category:"Tandoor", type:"nonveg", name:"Chicken Tikka (8 pcs)",         desc:"Marinated boneless chicken chargrilled",     basePrice:430, variants:[], comboEligible:false},
+  {id:"td15", category:"Tandoor", type:"nonveg", name:"Chicken Afghani (8 pcs)",       desc:"Creamy Afghani-marinated chicken tikka",     basePrice:450, variants:[], comboEligible:false},
+  {id:"td16", category:"Tandoor", type:"nonveg", name:"Chicken Malai Tikka (8 pcs)",   desc:"Tender chicken in malai cream marinade",     basePrice:450, variants:[], comboEligible:false},
+  {id:"td17", category:"Tandoor", type:"nonveg", name:"Tandoori Chicken (8 pcs)",      desc:"Classic whole tandoori chicken, charred to perfection",basePrice:500, variants:[], comboEligible:false},
+  {id:"td18", category:"Tandoor", type:"nonveg", name:"Tandoori Chicken Platter (10 pcs)",desc:"RCD Special — Tandoori 2, Tikka 2, Malai Tikka 2, Achari Tikka 2, Seekh 2",basePrice:525,variants:[], comboEligible:false},
+  {id:"mc1",  category:"Main Course", type:"veg",    name:"Plain Dal",              desc:"Slow-cooked yellow lentils",                 basePrice:160, variants:[], comboEligible:false},
+  {id:"mc2",  category:"Main Course", type:"veg",    name:"Dal Fry",                desc:"Tempered lentils with cumin and spices",     basePrice:185, variants:[], comboEligible:false},
+  {id:"mc3",  category:"Main Course", type:"veg",    name:"Punjabi Dal Tadka",      desc:"Rustic Punjabi-style dal with mustard tadka",basePrice:210, variants:[], comboEligible:false},
+  {id:"mc4",  category:"Main Course", type:"veg",    name:"Bhindi Masala",          desc:"Stir-fried okra with onion-tomato masala",   basePrice:230, variants:[], comboEligible:false},
+  {id:"mc5",  category:"Main Course", type:"veg",    name:"Aloo Jeera",             desc:"Potatoes sautéed with cumin seeds",          basePrice:210, variants:[], comboEligible:false},
+  {id:"mc6",  category:"Main Course", type:"veg",    name:"Dal Palak",              desc:"Lentils with fresh spinach",                 basePrice:230, variants:[], comboEligible:false},
+  {id:"mc7",  category:"Main Course", type:"veg",    name:"Mix Vegetable",          desc:"Seasonal vegetables with mushroom in spiced gravy",basePrice:235, variants:[], comboEligible:false},
+  {id:"mc8",  category:"Main Course", type:"veg",    name:"Corn Palak",             desc:"Sweet corn and spinach curry",               basePrice:335, variants:[], comboEligible:false},
+  {id:"mc9",  category:"Main Course", type:"veg",    name:"Palak Paneer",           desc:"Cottage cheese in creamy spinach gravy",     basePrice:335, variants:[], comboEligible:false},
+  {id:"mc10", category:"Main Course", type:"veg",    name:"Paneer Hyderabadi",      desc:"Paneer in Hyderabadi spiced gravy",          basePrice:335, variants:[], comboEligible:false},
+  {id:"mc11", category:"Main Course", type:"veg",    name:"Paneer Lababdar",        desc:"Rich tomato-cream paneer curry",             basePrice:345, variants:[], comboEligible:false},
+  {id:"mc12", category:"Main Course", type:"veg",    name:"Paneer Do-Pyaza",        desc:"Paneer with double onion tempering",         basePrice:345, variants:[], comboEligible:false},
+  {id:"mc13", category:"Main Course", type:"veg",    name:"Matar Paneer",           desc:"Cottage cheese and peas in spiced gravy",   basePrice:345, variants:[], comboEligible:false},
+  {id:"mc14", category:"Main Course", type:"veg",    name:"Paneer Butter Masala",   desc:"Paneer in velvety buttery tomato sauce",     basePrice:345, variants:[], comboEligible:false},
+  {id:"mc15", category:"Main Course", type:"veg",    name:"Shahi Paneer",           desc:"Regal paneer in rich cashew-cream gravy",    basePrice:355, variants:[], comboEligible:false},
+  {id:"mc16", category:"Main Course", type:"veg",    name:"Kadai Paneer",           desc:"Paneer tossed in kadai masala with peppers", basePrice:355, variants:[], comboEligible:false},
+  {id:"mc17", category:"Main Course", type:"veg",    name:"Mushroom Peas Masala",   desc:"Mushroom and peas in spiced tomato gravy",   basePrice:355, variants:[], comboEligible:false},
+  {id:"mc18", category:"Main Course", type:"veg",    name:"Mushroom Do Pyaza",      desc:"Mushroom with caramelised double onion",     basePrice:355, variants:[], comboEligible:false},
+  {id:"mc19", category:"Main Course", type:"veg",    name:"Malai Kofta",            desc:"Soft paneer dumplings in cream gravy",       basePrice:390, variants:[], comboEligible:false},
+  {id:"mc20", category:"Main Course", type:"veg",    name:"Paneer Tikka Masala",    desc:"Grilled paneer in spicy tikka masala",       basePrice:400, variants:[], comboEligible:false},
+  {id:"mc21", category:"Main Course", type:"veg",    name:"Paneer Curry (RCD Special)",desc:"RCD signature paneer curry",              basePrice:460, variants:[], comboEligible:false},
+  {id:"mc22", category:"Main Course", type:"veg",    name:"Paneer Dhaniya-Adraki",  desc:"Coriander and ginger-infused paneer",        basePrice:470, variants:[], comboEligible:false},
+  {id:"mc23", category:"Main Course", type:"egg",    name:"Egg Curry (4 pcs)",      desc:"Boiled eggs in spiced onion-tomato gravy",   basePrice:285, variants:[], comboEligible:false},
+  {id:"mc24", category:"Main Course", type:"nonveg", name:"Chicken Tikka Masala",   desc:"Grilled chicken in rich tikka masala (6 pcs)",basePrice:440, variants:[], comboEligible:false},
+  {id:"mc25", category:"Main Course", type:"nonveg", name:"Chicken Do Pyaza",       desc:"Chicken with caramelised double onion (6 pcs)",basePrice:460, variants:[], comboEligible:false},
+  {id:"mc26", category:"Main Course", type:"nonveg", name:"Chicken Curry",          desc:"Classic home-style chicken curry (6 pcs)",   basePrice:460, variants:[], comboEligible:false},
+  {id:"mc27", category:"Main Course", type:"nonveg", name:"Chicken Lababdar",       desc:"Rich tomato-cream chicken curry (6 pcs)",    basePrice:460, variants:[], comboEligible:false},
+  {id:"mc28", category:"Main Course", type:"nonveg", name:"Achari Murgh",           desc:"Chicken in pickle-spiced gravy (6 pcs)",     basePrice:460, variants:[], comboEligible:false},
+  {id:"mc29", category:"Main Course", type:"nonveg", name:"Chicken Masala",         desc:"Spiced chicken masala curry (6 pcs)",        basePrice:460, variants:[], comboEligible:false},
+  {id:"mc30", category:"Main Course", type:"nonveg", name:"Palak Chicken",          desc:"Tender chicken in fresh spinach gravy",      basePrice:460, variants:[], comboEligible:false},
+  {id:"mc31", category:"Main Course", type:"nonveg", name:"Kadai Chicken",          desc:"Chicken tossed in kadai masala (6 pcs)",     basePrice:470, variants:[], comboEligible:false},
+  {id:"mc32", category:"Main Course", type:"nonveg", name:"Chicken Afghani Curry",  desc:"Creamy Afghani-style chicken (6 pcs)",       basePrice:470, variants:[], comboEligible:false},
+  {id:"mc33", category:"Main Course", type:"nonveg", name:"Murgh Handilazeez",      desc:"Slow-cooked handi chicken (6 pcs)",          basePrice:470, variants:[], comboEligible:false},
+  {id:"mc34", category:"Main Course", type:"nonveg", name:"Chicken Korma",          desc:"Mild and aromatic chicken korma (6 pcs)",    basePrice:470, variants:[], comboEligible:false},
+  {id:"mc35", category:"Main Course", type:"nonveg", name:"Chicken Kali Mirch",     desc:"Chicken in bold black pepper gravy (6 pcs)", basePrice:490, variants:[], comboEligible:false},
+  {id:"mc36", category:"Main Course", type:"nonveg", name:"Chicken Dhaniya-Adraki", desc:"Coriander and ginger chicken (6 pcs)",       basePrice:490, variants:[], comboEligible:false},
+  {id:"mc37", category:"Main Course", type:"nonveg", name:"Chicken Butter Masala",  desc:"Chicken in velvety buttery tomato sauce (6 pcs)",basePrice:490, variants:[], comboEligible:false},
+  {id:"mc38", category:"Main Course", type:"nonveg", name:"Chicken Rara (RCD Special)",desc:"RCD signature chicken with bone & mince (6 pcs)",basePrice:500, variants:[], comboEligible:false},
+  {id:"mc39", category:"Main Course", type:"nonveg", name:"Chef Chicken (RCD Special)",desc:"RCD chef's special chicken (6 pcs)",      basePrice:525, variants:[], comboEligible:false},
+  {id:"mc40", category:"Main Course", type:"nonveg", name:"Mutton Curry",           desc:"Classic slow-cooked mutton curry (6 pcs)",   basePrice:525, variants:[], comboEligible:false},
+  {id:"mc41", category:"Main Course", type:"nonveg", name:"Mutton Rogan Josh",      desc:"Kashmiri aromatic mutton curry (6 pcs)",     basePrice:525, variants:[], comboEligible:false},
+  {id:"mc42", category:"Main Course", type:"nonveg", name:"Mutton Rara (RCD Special)",desc:"RCD signature mutton rara — bone & mince (6 pcs)",basePrice:565, variants:[], comboEligible:false},
+  {id:"br1",  category:"Breads & Rice", type:"veg",    name:"Tandoori Roti",    desc:"Whole wheat roti from the tandoor",       basePrice:45,  variants:[{group:"Style",type:"radio",required:true,options:[{label:"Plain",price:0},{label:"Butter",price:5}]}], comboEligible:false},
+  {id:"br2",  category:"Breads & Rice", type:"veg",    name:"Naan",             desc:"Classic leavened bread from the tandoor", basePrice:50,  variants:[{group:"Style",type:"radio",required:true,options:[{label:"Plain",price:0},{label:"Butter",price:10}]}], comboEligible:false},
+  {id:"br3",  category:"Breads & Rice", type:"veg",    name:"Garlic Naan",      desc:"Naan topped with garlic and herbs",       basePrice:55,  variants:[{group:"Style",type:"radio",required:true,options:[{label:"Plain",price:0},{label:"Butter",price:5}]}], comboEligible:false},
+  {id:"br4",  category:"Breads & Rice", type:"veg",    name:"Missi Roti",       desc:"Besan and wheat flour roti",              basePrice:60,  variants:[{group:"Style",type:"radio",required:true,options:[{label:"Plain",price:0},{label:"Butter",price:10}]}], comboEligible:false},
+  {id:"br5",  category:"Breads & Rice", type:"veg",    name:"Kashmiri Naan",    desc:"Stuffed with dry fruits and coconut",     basePrice:60,  variants:[], comboEligible:false},
+  {id:"br6",  category:"Breads & Rice", type:"veg",    name:"Cheese Naan",      desc:"Tandoor naan stuffed with cheese",        basePrice:70,  variants:[], comboEligible:false},
+  {id:"br7",  category:"Breads & Rice", type:"veg",    name:"Lachha Paratha",   desc:"Flaky layered whole wheat paratha",       basePrice:50,  variants:[], comboEligible:false},
+  {id:"br8",  category:"Breads & Rice", type:"veg",    name:"Aloo Kulcha",      desc:"Spiced potato-stuffed kulcha",            basePrice:55,  variants:[], comboEligible:false},
+  {id:"br9",  category:"Breads & Rice", type:"veg",    name:"Onion Kulcha",     desc:"Caramelised onion stuffed kulcha",        basePrice:65,  variants:[], comboEligible:false},
+  {id:"br10", category:"Breads & Rice", type:"veg",    name:"Paneer Kulcha",    desc:"Cottage cheese stuffed kulcha",           basePrice:85,  variants:[], comboEligible:false},
+  {id:"br11", category:"Breads & Rice", type:"veg",    name:"Mix Kulcha",       desc:"Stuffed with paneer, potato and onion mix",basePrice:95, variants:[], comboEligible:false},
+  {id:"br12", category:"Breads & Rice", type:"nonveg", name:"Chicken Keema Kulcha",desc:"Minced chicken stuffed kulcha",        basePrice:95,  variants:[], comboEligible:false},
+  {id:"br13", category:"Breads & Rice", type:"veg",    name:"Bread Basket (Plain)",desc:"Tandoori Roti, Naan, Missi Roti, Lachha Paratha, Aloo Kulcha",basePrice:270,variants:[], comboEligible:false},
+  {id:"br14", category:"Breads & Rice", type:"veg",    name:"Bread Basket (Butter)",desc:"Buttered Tandoori, Naan, Missi, Lachha, Aloo Kulcha",basePrice:325,variants:[], comboEligible:false},
+  {id:"rc1",  category:"Breads & Rice", type:"veg",    name:"Steam Rice",       desc:"Plain basmati steam rice",                basePrice:135, variants:[], comboEligible:false},
+  {id:"rc2",  category:"Breads & Rice", type:"veg",    name:"Jeera Rice",       desc:"Basmati rice tempered with cumin",        basePrice:145, variants:[], comboEligible:false},
+  {id:"rc3",  category:"Breads & Rice", type:"veg",    name:"Veg Pulao",        desc:"Basmati with vegetables and whole spices", basePrice:155, variants:[], comboEligible:false},
+  {id:"rc4",  category:"Breads & Rice", type:"veg",    name:"Matar Pulao",      desc:"Fragrant rice with green peas",            basePrice:195, variants:[], comboEligible:false},
+  {id:"rc5",  category:"Breads & Rice", type:"veg",    name:"Kashmiri Pulao",   desc:"Sweet rice with dry fruits and saffron",   basePrice:205, variants:[], comboEligible:false},
+  {id:"sa1",  category:"Breads & Rice", type:"veg",    name:"Roasted Papad",    desc:"Crispy roasted lentil wafer",              basePrice:60,  variants:[], comboEligible:false},
+  {id:"sa2",  category:"Breads & Rice", type:"veg",    name:"Veg Raita",        desc:"Chilled yoghurt with vegetables",          basePrice:70,  variants:[], comboEligible:false},
+  {id:"sa3",  category:"Breads & Rice", type:"veg",    name:"Onion Salad",      desc:"Fresh onion rings with lemon and chaat masala",basePrice:80, variants:[], comboEligible:false},
+  {id:"sa4",  category:"Breads & Rice", type:"veg",    name:"Masala Papad",     desc:"Papad topped with onion, tomato and chilli",basePrice:85, variants:[], comboEligible:false},
+  {id:"sa5",  category:"Breads & Rice", type:"veg",    name:"Pineapple Raita",  desc:"Yoghurt with sweet pineapple chunks",      basePrice:90,  variants:[], comboEligible:false},
+  {id:"sa6",  category:"Breads & Rice", type:"veg",    name:"Green Salad",      desc:"Fresh cucumber, tomato and mixed greens",  basePrice:120, variants:[], comboEligible:false},
+  {id:"bi1",  category:"Biryani", type:"veg",    name:"Veg Biryani",                      desc:"Fragrant basmati with vegetables, served with raita",    basePrice:320, variants:[], comboEligible:false},
+  {id:"bi2",  category:"Biryani", type:"veg",    name:"Banarasi Soya Dum Biryani",         desc:"Slow-cooked soya chunks in Banarasi style",              basePrice:340, variants:[], comboEligible:false},
+  {id:"bi3",  category:"Biryani", type:"veg",    name:"Veg Bamboo Biryani",               desc:"RCD Special — served in bamboo shoot",                   basePrice:360, variants:[], comboEligible:false},
+  {id:"bi4",  category:"Biryani", type:"egg",    name:"Egg Biryani",                      desc:"Spiced basmati with boiled eggs, served with raita",     basePrice:330, variants:[], comboEligible:false},
+  {id:"bi5",  category:"Biryani", type:"egg",    name:"Matka Egg Biryani",                desc:"Egg biryani slow-cooked in an earthen matka",            basePrice:350, variants:[], comboEligible:false},
+  {id:"bi6",  category:"Biryani", type:"egg",    name:"Egg Bamboo Biryani",               desc:"RCD Special — egg biryani in bamboo",                    basePrice:335, variants:[], comboEligible:false},
+  {id:"bi7",  category:"Biryani", type:"nonveg", name:"Chicken Biryani",                  desc:"Classic fragrant chicken biryani with raita",            basePrice:420, variants:[], comboEligible:false},
+  {id:"bi8",  category:"Biryani", type:"nonveg", name:"Tandoori Chicken Biryani",         desc:"Tandoor-smoked chicken dum biryani",                     basePrice:440, variants:[], comboEligible:false},
+  {id:"bi9",  category:"Biryani", type:"nonveg", name:"Matka Chicken Dum Biryani",        desc:"Slow dum-cooked chicken in an earthen matka",            basePrice:460, variants:[], comboEligible:false},
+  {id:"bi10", category:"Biryani", type:"nonveg", name:"Bamboo Chicken Dum Biryani",       desc:"RCD Special — chicken biryani in bamboo",                basePrice:490, variants:[], comboEligible:false},
+  {id:"bi11", category:"Biryani", type:"nonveg", name:"Mutton Biryani",                   desc:"Slow-cooked mutton dum biryani with raita",              basePrice:520, variants:[], comboEligible:false},
+  {id:"bi12", category:"Biryani", type:"nonveg", name:"Matka Mutton Biryani",             desc:"Mutton biryani in earthen matka, slow-sealed",           basePrice:570, variants:[], comboEligible:false},
+  {id:"de1",  category:"Desserts", type:"veg", name:"Gulab Jamun (2 pcs)",        desc:"Soft milk dumplings in rose syrup",                      basePrice:90,  variants:[], comboEligible:false},
+  {id:"de2",  category:"Desserts", type:"veg", name:"Ice Cream (2 scoops)",        desc:"Ask your server for today's flavours",                   basePrice:80,  variants:[], comboEligible:false},
+  {id:"de3",  category:"Desserts", type:"veg", name:"Brownie with Chocolate",      desc:"Warm brownie with chocolate sauce",                      basePrice:130, variants:[], comboEligible:false},
+  {id:"de4",  category:"Desserts", type:"veg", name:"Hot Brownie Sundae",          desc:"Hot fudge brownie with ice cream",                       basePrice:200, variants:[], comboEligible:false},
+  {id:"de5",  category:"Desserts", type:"veg", name:"Hot Brownie Sizzler",         desc:"RCD Special — sizzling brownie with ice cream and sauce",basePrice:270, variants:[], comboEligible:false},
+];
+
+const COMBO_DEALS = {
+  "Sandwiches & Burgers": { label: "Upgrade to a Meal", items: "French Fries + Coke", price: 150 },
+};
+
+let cart = [], cartIdCounter = 0, activeCategory = null, modalItem = null, modalSelections = {}, comboSelected = false;
+let orderType = 'dine-in', crosssellItem = null, crosssellTimer = null, searchActive = false;
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UPGRADE 5: LOYALTY SYSTEM
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+const LOYALTY_KEY = 'myteria_loyalty_v1';
+const LOYALTY_GOAL = 5;
+
+function getLoyalty() {
+  try { return JSON.parse(localStorage.getItem(LOYALTY_KEY)) || { stamps: 0, redeemed: 0 }; }
+  catch(e) { return { stamps: 0, redeemed: 0 }; }
+}
+function saveLoyalty(data) {
+  try { localStorage.setItem(LOYALTY_KEY, JSON.stringify(data)); } catch(e) {}
+}
+function addLoyaltyStamp() {
+  const d = getLoyalty();
+  d.stamps = (d.stamps || 0) + 1;
+  saveLoyalty(d);
+  renderLoyaltyBanner();
+}
+function resetLoyalty() {
+  saveLoyalty({ stamps: 0, redeemed: 0 });
+  renderLoyaltyBanner();
+  renderLoyaltyModal();
+  showToast('Punch card reset');
+}
+function renderLoyaltyBanner() {
+  const d = getLoyalty();
+  const current = d.stamps % LOYALTY_GOAL;
+  const completed = Math.floor(d.stamps / LOYALTY_GOAL);
+  const remaining = LOYALTY_GOAL - current;
+  document.getElementById('loyaltyProgressText').textContent = `${current} / ${LOYALTY_GOAL} orders`;
+  document.getElementById('loyaltyTitle').textContent =
+    current === 0 && completed === 0 ? 'Start your punch card' :
+    remaining === 0 ? 'Free dessert earned! Show staff' :
+    remaining === 1 ? '1 order away from a free dessert!' :
+    `${remaining} orders away from a free dessert`;
+  const row = document.getElementById('punchRow');
+  row.innerHTML = Array.from({length: LOYALTY_GOAL}, (_, i) =>
+    `<div class="punch${i < current ? ' filled' : ''}"></div>`
+  ).join('');
+}
+function renderLoyaltyModal() {
+  const d = getLoyalty();
+  const current = d.stamps % LOYALTY_GOAL;
+  const remaining = LOYALTY_GOAL - current;
+  document.getElementById('loyaltyModalSub').textContent =
+    remaining === 0
+      ? `You've earned a free dessert! Show this to your server to redeem.`
+      : `${remaining} more order${remaining > 1 ? 's' : ''} until your next free dessert.`;
+  const large = document.getElementById('punchCardLarge');
+  large.innerHTML = Array.from({length: LOYALTY_GOAL}, (_, i) => {
+    const filled = i < current;
+    const isLast = i === LOYALTY_GOAL - 1;
+    return `<div class="punch-large${filled ? ' filled' : ''}${isLast ? ' reward-slot' : ''}">
+      ${isLast ? (filled ? '★' : '★') : (filled ? '✓' : '')}
+    </div>`;
+  }).join('');
+}
+function openLoyaltyModal() {
+  renderLoyaltyModal();
+  document.getElementById('loyaltyOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLoyaltyModal() {
+  document.getElementById('loyaltyOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleLoyaltyOverlayClick(e) {
+  if (e.target === document.getElementById('loyaltyOverlay')) closeLoyaltyModal();
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// UPGRADE 3: SCROLL OBSERVER
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+let scrollObserver;
+function initScrollObserver() {
+  if (scrollObserver) scrollObserver.disconnect();
+  scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove('scroll-hidden');
+        entry.target.classList.add('scroll-visible');
+        scrollObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+  document.querySelectorAll('.item-card.show').forEach((card, i) => {
+    card.classList.add('scroll-hidden');
+    scrollObserver.observe(card);
+  });
+}
+
+function init() {
+  const cats = [...new Set(MENU.map(i => i.category))];
+  const h = new Date().getHours();
+  if (h >= 19) activeCategory = "Biryani";
+  else if (h < 11) activeCategory = "Hot Drinks";
+  else activeCategory = cats[0];
+
+  document.getElementById('tableBadge').textContent = CONFIG.table === '?' ? 'Table?' : 'Table ' + CONFIG.table;
+  document.getElementById('cartTableChip').textContent = CONFIG.table === '?' ? 'Table?' : 'Table ' + CONFIG.table;
+  document.getElementById('serverSubtitle').textContent = (CONFIG.table === '?' ? 'Table?' : 'Table ' + CONFIG.table) + ' · Quick requests to the team';
+  renderLoyaltyBanner();
+  renderCategoryBar(cats);
+  renderMenu();
+  setTimeout(initScrollObserver, 100);
+}
+
+function renderCategoryBar(cats) {
+  document.getElementById('catBar').innerHTML = cats.map(c => {
+    return `<button class="cat-pill${c === activeCategory ? ' active' : ''}" onclick="filterCategory('${c}')">${c}</button>`;
+  }).join('');
+}
+
+function filterCategory(cat) {
+  if (searchActive) clearSearch();
+  activeCategory = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.toggle('active', p.textContent === cat));
+  document.querySelectorAll('.section-label').forEach(el => el.classList.toggle('show', el.dataset.cat === cat));
+  document.querySelectorAll('.item-card').forEach(el => {
+    const show = el.dataset.cat === cat;
+    el.classList.toggle('show', show);
+  });
+  document.getElementById('no-results')?.remove();
+  setTimeout(initScrollObserver, 50);
+}
+
+function renderMenu() {
+  const cats = [...new Set(MENU.map(i => i.category))];
+  document.getElementById('menuContainer').innerHTML = cats.map(cat => {
+    const items = MENU.filter(i => i.category === cat);
+    const isActive = cat === activeCategory;
+    return `
+      <div class="section-label${isActive ? ' show' : ''}" data-cat="${cat}">${cat}</div>
+      ${items.map((item, idx) => {
+        const isSoldOut = SOLD_OUT_IDS.has(item.id);
+        const badge = BADGE_TAGS[item.id] || (isSoldOut ? 'soldout' : null);
+        const dotHtml = item.type ? `<div class="food-dot ${item.type}"></div>` : '';
+        const inCart = cart.some(c => c.item.id === item.id);
+        const varHint = item.variants.length ? `<span style="font-size:9px;color:var(--text-muted);font-weight:400;margin-left:2px;letter-spacing:0.5px;">OPTIONS</span>` : '';
+        let badgeHtml = '';
+        if (badge === 'bestseller') badgeHtml = `<div class="badge-tag badge-bestseller">BESTSELLER</div>`;
+        else if (badge === 'new') badgeHtml = `<div class="badge-tag badge-new">NEW</div>`;
+        else if (badge === 'soldout' || isSoldOut) badgeHtml = `<div class="badge-tag badge-sold-out">SOLD OUT</div>`;
+        return `
+          <div class="item-card${isActive ? ' show' : ''}${isSoldOut ? ' sold-out' : ''}" data-cat="${cat}" data-id="${item.id}">
+            ${badgeHtml}
+            <div class="item-info">
+              <div class="item-name-row">${dotHtml}<div class="item-name">${item.name}</div></div>
+              ${item.desc ? `<div class="item-desc">${item.desc}</div>` : ''}
+              <div class="item-bottom">
+                <div class="item-price">${CONFIG.currency}${item.basePrice} ${varHint}</div>
+                <button class="add-btn${inCart ? ' in-cart' : ''}" onclick="handleAddTap('${item.id}')" ${isSoldOut ? 'disabled' : ''}>+</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('')}`;
+  }).join('');
+}
+
+function handleSearch(q) {
+  const val = q.trim().toLowerCase();
+  document.getElementById('searchClear').classList.toggle('show', val.length > 0);
+  document.getElementById('no-results')?.remove();
+  if (!val) {
+    searchActive = false;
+    document.querySelectorAll('.section-label').forEach(el => el.classList.toggle('show', el.dataset.cat === activeCategory));
+    document.querySelectorAll('.item-card').forEach(el => el.classList.toggle('show', el.dataset.cat === activeCategory));
+    setTimeout(initScrollObserver, 50);
+    return;
+  }
+  searchActive = true;
+  document.querySelectorAll('.section-label').forEach(el => el.classList.remove('show'));
+  let anyMatch = false;
+  document.querySelectorAll('.item-card').forEach(el => {
+    const name = el.querySelector('.item-name')?.textContent?.toLowerCase() || '';
+    const desc = el.querySelector('.item-desc')?.textContent?.toLowerCase() || '';
+    const match = name.includes(val) || desc.includes(val);
+    el.classList.toggle('show', match);
+    if (match) anyMatch = true;
+  });
+  if (!anyMatch) {
+    const nr = document.createElement('div');
+    nr.id = 'no-results';
+    nr.className = 'no-results';
+    nr.innerHTML = '<div class="no-results-icon">🔍</div><div class="no-results-text">No dishes found for "' + q + '"</div>';
+    document.getElementById('menuContainer').appendChild(nr);
+  } else {
+    setTimeout(initScrollObserver, 50);
+  }
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchClear').classList.remove('show');
+  handleSearch('');
+}
+
+function setOrderType(type) {
+  orderType = type;
+  document.getElementById('btnDineIn').classList.toggle('active', type === 'dine-in');
+  document.getElementById('btnTakeaway').classList.toggle('active', type === 'takeaway');
+  showToast(type === 'dine-in' ? 'Dine-in mode' : 'Takeaway mode');
+}
+
+function triggerCrosssell(item) {
+  const candidates = (CROSS_SELL_MAP[item.category] || []).filter(id => !cart.some(c => c.item.id === id));
+  if (!candidates.length) return;
+  const pick = MENU.find(m => m.id === candidates[Math.floor(Math.random() * candidates.length)]);
+  if (!pick || SOLD_OUT_IDS.has(pick.id)) return;
+  crosssellItem = pick;
+  document.getElementById('crosssellName').textContent = pick.name;
+  document.getElementById('crosssellPrice').textContent = pick.basePrice;
+  document.getElementById('crosssellBar').classList.add('show');
+  clearTimeout(crosssellTimer);
+  crosssellTimer = setTimeout(dismissCrosssell, 5000);
+}
+
+function dismissCrosssell() {
+  document.getElementById('crosssellBar').classList.remove('show');
+  crosssellItem = null;
+}
+function acceptCrosssell() {
+  if (!crosssellItem) return;
+  if (crosssellItem.variants.length) openModal(crosssellItem);
+  else { addToCart(crosssellItem, {}, crosssellItem.basePrice); showToast('Added!'); }
+  dismissCrosssell();
+}
+
+function handleAddTap(itemId) {
+  const item = MENU.find(i => i.id === itemId);
+  if (!item || SOLD_OUT_IDS.has(item.id)) return;
+  if (navigator.vibrate) navigator.vibrate(50);
+  if (item.variants.length > 0 || item.comboEligible) openModal(item);
+  else {
+    addToCart(item, {}, item.basePrice);
+    showToast('Added');
+    setTimeout(() => triggerCrosssell(item), 800);
+  }
+}
+
+function openModal(item) {
+  modalItem = item; modalSelections = {}; comboSelected = false;
+  item.variants.forEach(v => { modalSelections[v.group] = v.type === 'radio' && v.options.length ? [v.options[0].label] : []; });
+  document.getElementById('modalName').textContent = item.name;
+  document.getElementById('modalDesc').textContent = item.desc;
+  renderModalOptions(item); updateModalPrice();
+  document.getElementById('customModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderModalOptions(item) {
+  const comboDeal = COMBO_DEALS[item.category];
+  const comboHtml = (comboDeal && item.comboEligible) ? `
+    <div class="combo-upgrade${comboSelected ? ' selected' : ''}" onclick="toggleCombo()">
+      <div class="combo-upgrade-left">
+        <div class="combo-upgrade-tag">Upgrade</div>
+        <div class="combo-upgrade-title">${comboDeal.label}</div>
+        <div class="combo-upgrade-items">${comboDeal.items}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="combo-upgrade-price">+₹${comboDeal.price}</div>
+        <div class="combo-toggle"></div>
+      </div>
+    </div>` : '';
+  document.getElementById('modalBody').innerHTML = comboHtml + item.variants.map(v => `
+    <div class="option-group">
+      <div class="option-group-label">${v.group}${v.required ? ' *' : ''}</div>
+      ${v.options.map(opt => {
+        const sel = (modalSelections[v.group] || []).includes(opt.label);
+        return `<div class="option-row${sel ? ' selected' : ''}" onclick="toggleOption('${v.group}','${opt.label}','${v.type}')">
+          <div class="option-row-left"><div class="custom-${v.type === 'radio' ? 'radio' : 'check'}"></div><span class="option-name">${opt.label}</span></div>
+          <span class="option-price">${opt.price > 0 ? '+'+CONFIG.currency+opt.price : opt.price < 0 ? CONFIG.currency+opt.price : '—'}</span>
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function toggleCombo() {
+  comboSelected = !comboSelected;
+  renderModalOptions(modalItem); updateModalPrice();
+}
+function toggleOption(group, label, type) {
+  if (!modalSelections[group]) modalSelections[group] = [];
+  if (type === 'radio') { modalSelections[group] = [label]; }
+  else { const i = modalSelections[group].indexOf(label); i >= 0 ? modalSelections[group].splice(i,1) : modalSelections[group].push(label); }
+  renderModalOptions(modalItem); updateModalPrice();
+}
+function calcModalPrice() {
+  let t = modalItem.basePrice;
+  modalItem.variants.forEach(v => { (modalSelections[v.group]||[]).forEach(l => { const o=v.options.find(x=>x.label===l); if(o) t+=o.price; }); });
+  if (comboSelected && COMBO_DEALS[modalItem.category]) t += COMBO_DEALS[modalItem.category].price;
+  return t;
+}
+function updateModalPrice() { document.getElementById('confirmPrice').textContent = '· '+CONFIG.currency+calcModalPrice(); }
+function confirmCustomization() {
+  const sels = {...modalSelections};
+  if (comboSelected && COMBO_DEALS[modalItem.category]) sels['Meal Upgrade'] = [COMBO_DEALS[modalItem.category].items];
+  addToCart(modalItem, sels, calcModalPrice());
+  const addedItem = modalItem;
+  closeModal();
+  showToast('Added');
+  setTimeout(() => triggerCrosssell(addedItem), 800);
+}
+function closeModal() { document.getElementById('customModal').classList.remove('open'); document.body.style.overflow = ''; modalItem = null; comboSelected = false; }
+function handleModalOverlayClick(e) { if (e.target === document.getElementById('customModal')) closeModal(); }
+
+function addToCart(item, selections, price) {
+  const selKey = JSON.stringify(selections);
+  const ex = cart.find(c => c.item.id === item.id && JSON.stringify(c.selectedVariants) === selKey);
+  if (ex) ex.qty++;
+  else cart.push({ cartId: cartIdCounter++, item, selectedVariants: selections, unitPrice: price, qty: 1 });
+  updateCartUI(); refreshAddBtns();
+}
+
+function changeQty(cartId, delta) {
+  const e = cart.find(c => c.cartId === cartId);
+  if (!e) return;
+  e.qty += delta;
+  if (e.qty <= 0) { cart = cart.filter(c => c.cartId !== cartId); refreshAddBtns(); }
+  updateCartUI(); renderCartItems();
+}
+
+function updateCartUI() {
+  const count = cart.reduce((s,c) => s + c.qty, 0);
+  const total = cart.reduce((s,c) => s + c.unitPrice * c.qty, 0);
+  document.getElementById('cartBar').classList.toggle('visible', count > 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('cartBarTotal').textContent = CONFIG.currency + total;
+  document.getElementById('cartTotalDisplay').textContent = CONFIG.currency + total;
+}
+
+function refreshAddBtns() {
+  document.querySelectorAll('.item-card').forEach(card => {
+    const btn = card.querySelector('.add-btn');
+    const id = card.dataset.id;
+    if (btn) btn.classList.toggle('in-cart', cart.some(c => c.item.id === id));
+  });
+}
+
+function openCart() {
+  renderCartItems();
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() { document.getElementById('cartOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function handleCartOverlayClick(e) { if (e.target === document.getElementById('cartOverlay')) closeCart(); }
+
+function renderCartItems() {
+  const list = document.getElementById('cartItemsList');
+  if (!cart.length) {
+    list.innerHTML = '<div class="cart-empty"><div class="cart-empty-icon">🛒</div><div class="cart-empty-text">Your cart is empty.<br>Explore the menu above.</div></div>';
+    return;
+  }
+  list.innerHTML = cart.map(e => {
+    const vLines = Object.entries(e.selectedVariants).filter(([,v])=>v.length).map(([,v])=>v.join(', ')).join(' · ');
+    return `<div class="cart-item-row">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${e.item.name}</div>
+        ${vLines ? `<div class="cart-item-variants">${vLines}</div>` : ''}
+        <div class="cart-item-price">${CONFIG.currency}${e.unitPrice * e.qty}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn remove" onclick="changeQty(${e.cartId},-1)">−</button>
+        <span class="qty-num">${e.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${e.cartId},1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openServerDrawer() {
+  const bell = document.getElementById('serverBell');
+  bell.classList.add('ring');
+  setTimeout(() => bell.classList.remove('ring'), 400);
+  document.getElementById('serverOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeServerDrawer() { document.getElementById('serverOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+
+function sendServerRequest(msg) {
+  const tableLabel = CONFIG.table === '?' ? 'Unknown Table' : 'Table ' + CONFIG.table;
+  window.open('https://wa.me/' + CONFIG.whatsappNumber + '?text=' + encodeURIComponent(`[${tableLabel}] Request: ${msg}`), '_blank');
+  closeServerDrawer();
+  showToast('Request sent!');
+}
+
+function handleTakeawayOverlayClick(e) { if (e.target === document.getElementById('takeawayOverlay')) closeTakeawayModal(); }
+function closeTakeawayModal() { document.getElementById('takeawayOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function confirmTakeaway() {
+  const name = document.getElementById('takeawayName').value.trim();
+  const time = document.getElementById('takeawayTime').value.trim();
+  if (!name) { showToast('Please enter your name'); return; }
+  closeTakeawayModal();
+  sendToWhatsApp(name, time);
+}
+
+function sendToWhatsApp(takeawayName, takeawayTime) {
+  if (!cart.length) { showToast('Your cart is empty!'); return; }
+  if (orderType === 'takeaway' && !takeawayName) {
+    document.getElementById('takeawayOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    closeCart();
+    return;
+  }
+  const lines = cart.map(e => {
+    const vStr = Object.entries(e.selectedVariants).filter(([,v])=>v.length).map(([,v])=>v.join(', ')).join(', ');
+    return `${e.qty}x ${e.item.name}${vStr ? ` (${vStr})` : ''} - ${CONFIG.currency}${e.unitPrice * e.qty}`;
+  });
+  const total = cart.reduce((s,c) => s + c.unitPrice * c.qty, 0);
+  const orderLabel = orderType === 'takeaway'
+    ? `*Takeaway Order — ${takeawayName}${takeawayTime ? ' · Pickup: ' + takeawayTime : ''}*`
+    : `*Dine-in Order — Table ${CONFIG.table}*`;
+  const msg = [
+    orderLabel,
+    '━━━━━━━━━━━━━━━━━━━━',
+    ...lines,
+    '━━━━━━━━━━━━━━━━━━━━',
+    `*Subtotal: ${CONFIG.currency}${total}*`,
+    '_(+ Applicable Govt. Taxes)_',
+    '',
+    '_Sent via Myteria Digital Menu_'
+  ].join('\n');
+  window.open('https://wa.me/' + CONFIG.whatsappNumber + '?text=' + encodeURIComponent(msg), '_blank');
+  addLoyaltyStamp();
+  showToast('Order sent! Stamp added.');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+init();
+</script>
+</body>
+</html>
